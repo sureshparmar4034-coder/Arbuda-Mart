@@ -336,4 +336,323 @@ export default function App() {
           <div>
             <h1 style={styles.title}>Shree Krishna Kiranam</h1>
             <p style={styles.subtitle}>
-              Alugunoor, Karimnagar • Free delivery above
+              Alugunoor, Karimnagar • Free delivery above ₹500
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setShowOrders((prev) => !prev)}
+            style={styles.toggleBtn}
+          >
+            {showOrders ? 'Storefront' : `Orders (${orders.length})`}
+          </button>
+        </div>
+      </header>
+
+      <main style={styles.container}>
+        {!supabase && (
+          <div style={styles.noticeAmber}>
+            Starter mode active — add <code>VITE_SUPABASE_URL</code> and{' '}
+            <code>VITE_SUPABASE_ANON_KEY</code> in your environment variables to
+            store orders in Supabase.
+          </div>
+        )}
+
+        {statusMessage && <div style={styles.noticeGreen}>{statusMessage}</div>}
+
+        {showOrders ? (
+          <section style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+            <h2 style={{ margin: 0, fontSize: '16px' }}>Recent Orders</h2>
+            {orders.length === 0 ? (
+              <div
+                style={{
+                  ...styles.card,
+                  justifyContent: 'center',
+                  color: '#64748b',
+                  fontSize: '14px',
+                }}
+              >
+                No orders yet. Add items and place a test order from the storefront.
+              </div>
+            ) : (
+              orders.map((order, idx) => (
+                <div
+                  key={order.id || idx}
+                  style={{
+                    ...styles.card,
+                    flexDirection: 'column',
+                    alignItems: 'stretch',
+                  }}
+                >
+                  <div
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      fontWeight: 700,
+                      fontSize: '14px',
+                    }}
+                  >
+                    <span>{order.customer_name}</span>
+                    <span style={{ color: '#047857' }}>₹{order.total}</span>
+                  </div>
+                  <div style={{ fontSize: '12px', color: '#475569' }}>
+                    {order.phone} • {order.payment_method}
+                  </div>
+                  <div style={{ fontSize: '12px', color: '#475569' }}>
+                    {order.address}
+                  </div>
+                  <div
+                    style={{
+                      fontSize: '12px',
+                      color: '#0f172a',
+                      marginTop: '4px',
+                    }}
+                  >
+                    {order.items_summary || order.items}
+                  </div>
+                </div>
+              ))
+            )}
+          </section>
+        ) : (
+          <>
+            <section style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search rice, dal, oil, masala..."
+                style={styles.searchInput}
+              />
+              <div style={styles.categoryRow}>
+                {CATEGORIES.map((category) => (
+                  <button
+                    key={category}
+                    type="button"
+                    onClick={() => setSelectedCategory(category)}
+                    style={styles.catBtn(selectedCategory === category)}
+                  >
+                    {category}
+                  </button>
+                ))}
+              </div>
+            </section>
+
+            <section style={styles.grid}>
+              {filteredProducts.map((product) => {
+                const qty = cart[product.id] || 0;
+                return (
+                  <div key={product.id} style={styles.card}>
+                    <div>
+                      <div
+                        style={{
+                          fontSize: '11px',
+                          fontWeight: 600,
+                          color: '#047857',
+                        }}
+                      >
+                        {product.category}
+                      </div>
+                      <div
+                        style={{
+                          fontSize: '14px',
+                          fontWeight: 700,
+                          marginTop: '2px',
+                        }}
+                      >
+                        {product.name}
+                      </div>
+                      <div style={{ fontSize: '12px', color: '#64748b' }}>
+                        {product.unit}
+                      </div>
+                      <div
+                        style={{
+                          fontSize: '14px',
+                          fontWeight: 700,
+                          marginTop: '6px',
+                        }}
+                      >
+                        ₹{product.price}
+                      </div>
+                    </div>
+                    {qty === 0 ? (
+                      <button
+                        type="button"
+                        onClick={() => updateQty(product.id, 1)}
+                        style={styles.addBtn}
+                      >
+                        Add
+                      </button>
+                    ) : (
+                      <div style={styles.qtyBox}>
+                        <button
+                          type="button"
+                          onClick={() => updateQty(product.id, -1)}
+                          style={styles.qtyBtn}
+                        >
+                          -
+                        </button>
+                        <span
+                          style={{
+                            fontSize: '13px',
+                            fontWeight: 700,
+                            minWidth: '16px',
+                            textAlign: 'center',
+                          }}
+                        >
+                          {qty}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => updateQty(product.id, 1)}
+                          style={{
+                            ...styles.qtyBtn,
+                            backgroundColor: '#047857',
+                            color: '#fff',
+                            borderColor: '#047857',
+                          }}
+                        >
+                          +
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </section>
+
+            <form onSubmit={handlePlaceOrder} style={styles.formCard}>
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  borderBottom: '1px solid #f1f5f9',
+                  paddingBottom: '8px',
+                }}
+              >
+                <h2 style={{ margin: 0, fontSize: '16px' }}>Checkout</h2>
+                <span style={{ fontSize: '12px', color: '#64748b' }}>
+                  {cartItems.reduce((sum, item) => sum + item.qty, 0)} item(s)
+                </span>
+              </div>
+
+              {cartItems.length === 0 ? (
+                <p style={{ margin: 0, fontSize: '12px', color: '#64748b' }}>
+                  Your basket is currently empty.
+                </p>
+              ) : (
+                <div
+                  style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '6px',
+                    fontSize: '13px',
+                  }}
+                >
+                  {cartItems.map((item) => (
+                    <div
+                      key={item.id}
+                      style={{ display: 'flex', justifyContent: 'space-between' }}
+                    >
+                      <span>
+                        {item.name} × {item.qty}
+                      </span>
+                      <strong>₹{item.subtotal}</strong>
+                    </div>
+                  ))}
+                  <div
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      fontSize: '12px',
+                      color: '#64748b',
+                      paddingTop: '4px',
+                    }}
+                  >
+                    <span>Delivery</span>
+                    <span>{deliveryFee === 0 ? 'FREE' : `₹${deliveryFee}`}</span>
+                  </div>
+                  <div
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      fontWeight: 700,
+                      paddingTop: '6px',
+                      borderTop: '1px solid #f1f5f9',
+                    }}
+                  >
+                    <span>Total Payable</span>
+                    <span>₹{grandTotal}</span>
+                  </div>
+                </div>
+              )}
+
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+                  gap: '10px',
+                }}
+              >
+                <input
+                  type="text"
+                  value={customerName}
+                  onChange={(e) => setCustomerName(e.target.value)}
+                  placeholder="Customer name"
+                  style={styles.input}
+                />
+                <input
+                  type="tel"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder="Mobile number"
+                  style={styles.input}
+                />
+              </div>
+
+              <textarea
+                rows={2}
+                value={address}
+                onChange={(e) => setAddress(e.target.value)}
+                placeholder="House / street / landmark in Alugunoor or nearby"
+                style={styles.input}
+              />
+
+              <div style={{ display: 'flex', gap: '16px', fontSize: '13px' }}>
+                <label style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <input
+                    type="radio"
+                    name="paymentMethod"
+                    value="COD"
+                    checked={paymentMethod === 'COD'}
+                    onChange={(e) => setPaymentMethod(e.target.value)}
+                  />
+                  Cash on Delivery
+                </label>
+                <label style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <input
+                    type="radio"
+                    name="paymentMethod"
+                    value="UPI"
+                    checked={paymentMethod === 'UPI'}
+                    onChange={(e) => setPaymentMethod(e.target.value)}
+                  />
+                  UPI
+                </label>
+              </div>
+
+              <button
+                type="submit"
+                disabled={submitting}
+                style={styles.submitBtn(submitting)}
+              >
+                {submitting ? 'Placing Order...' : `Place Order • ₹${grandTotal}`}
+              </button>
+            </form>
+          </>
+        )}
+      </main>
+    </div>
+  );
+}
