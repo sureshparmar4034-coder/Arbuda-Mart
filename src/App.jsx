@@ -334,7 +334,7 @@ export default function App() {
       <header style={styles.header}>
         <div style={styles.headerInner}>
           <div>
-            <h1 style={styles.title}>Shree Krishna Kiranam</h1>
+            <h1 style={styles.title}>Arbuda-Mart</h1>
             <p style={styles.subtitle}>
               Alugunoor, Karimnagar • Free delivery above ₹500
             </p>
