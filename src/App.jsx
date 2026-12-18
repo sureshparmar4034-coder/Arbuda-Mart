@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { createClient } from '@supabase/supabase-js';
 
 const WHATSAPP_NUMBER = '918978961432'; // Replace with 91 + 10-digit WhatsApp number
-const {copiedUpi ? 'Copied!' : 'Copy UPI ID'} // Replace with your merchant UPI ID
+const UPI_ID = '8978961432@ybl'; // Replace with your merchant UPI ID // Replace with your merchant UPI ID
 const FREE_DELIVERY_THRESHOLD = 500;
 const DELIVERY_FEE = 30;
 const ORDERS_STORAGE_KEY = 'arbuda_mart_orders_v1';
@@ -447,35 +447,27 @@ export default function App() {
             </div>
 
             {paymentMode === 'UPI' && (
-              <div style={styles.upiBox}>
-              
-                  UPI ID: <strong>{UPI_ID}</strong>
-                </div>
-                <button type="button" onClick={handleCopyUpi}>
-                  {copiedUpi ? 'Copied!' : 'Copy UPI ID'}
-              
-                  <a
-  href={`upi://pay?pa=8978961432@ybl&pn=Arbuda%20Mart&am=${grandTotal || 0}&cu=INR&tn=Order%20Arbuda%20Mart`}
-  style={{
-    display: 'block',
-    textAlign: 'center',
-    background: '#16a34a',
-    color: '#fff',
-    fontWeight: 700,
-    
-    padding: '10px',
-    borderRadius: '8px',
-    textDecoration: 'none',
-    marginTop: '6px',
-  }}
->
-  Pay ₹{grandTotal || 0} Directly via UPI App
-</a>
-                <div style={styles.muted}>
-                  Share your payment screenshot in WhatsApp after placing order.
-                </div>
-              </div>
-            )}
+  <div style={styles.upiBox}>
+    <a
+      href={`phonepe://pay?pa=${encodeURIComponent(UPI_ID)}&pn=Arbuda%20Mart&am=${grandTotal || 0}&cu=INR`}
+      style={{ display: 'block', textAlign: 'center', background: '#5f259f', color: '#fff', fontWeight: 700, padding: '10px', borderRadius: '8px', textDecoration: 'none' }}
+    >
+      Open PhonePe (₹{grandTotal || 0})
+    </a>
+    <a
+      href={`tez://upi/pay?pa=${encodeURIComponent(UPI_ID)}&pn=Arbuda%20Mart&am=${grandTotal || 0}&cu=INR`}
+      style={{ display: 'block', textAlign: 'center', background: '#1a73e8', color: '#fff', fontWeight: 700, padding: '10px', borderRadius: '8px', textDecoration: 'none' }}
+    >
+      Open GPay (₹{grandTotal || 0})
+    </a>
+    <a
+      href={`upi://pay?pa=${encodeURIComponent(UPI_ID)}&pn=Arbuda%20Mart&am=${grandTotal || 0}&cu=INR&tn=Order%20Arbuda%20Mart`}
+      style={{ display: 'block', textAlign: 'center', background: '#16a34a', color: '#fff', fontWeight: 700, padding: '10px', borderRadius: '8px', textDecoration: 'none' }}
+    >
+      Other UPI Apps (₹{grandTotal || 0})
+    </a>
+  </div>
+)}
 
             {errorMsg && <div style={styles.errorBox}>{errorMsg}</div>}
 
