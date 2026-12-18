@@ -173,7 +173,7 @@ export default function App() {
       setErrorMsg('Please enter a valid 10-digit mobile number.');
       return;
     }
-    if (!addressf.trim()) {
+    if (!address.trim()) {
       setErrorMsg('Please enter your house, street, or landmark.');
       return;
     }
@@ -453,6 +453,7 @@ export default function App() {
                 </div>
                 <button type="button" onClick={handleCopyUpi}>
                   {copiedUpi ? 'Copied!' : 'Copy UPI ID'}
+                </button>
                   <a
   href={`upi://pay?pa=8978961432@ybl&pn=Arbuda%20Mart&am=${total}&cu=INR&tn=Order%20Arbuda%20Mart`}
   style={{
