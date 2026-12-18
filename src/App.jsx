@@ -173,7 +173,7 @@ export default function App() {
       setErrorMsg('Please enter a valid 10-digit mobile number.');
       return;
     }
-    if (!address.trim()) {
+    if (!addressf.trim()) {
       setErrorMsg('Please enter your house, street, or landmark.');
       return;
     }
@@ -453,6 +453,23 @@ export default function App() {
                 </div>
                 <button type="button" onClick={handleCopyUpi}>
                   {copiedUpi ? 'Copied!' : 'Copy UPI ID'}
+                  <a
+  href={`upi://pay?pa=8978961432@ybl&pn=Arbuda%20Mart&am=${total}&cu=INR&tn=Order%20Arbuda%20Mart`}
+  style={{
+    display: 'block',
+    textAlign: 'center',
+    background: '#16a34a',
+    color: '#fff',
+    fontWeight: 700,
+    
+    padding: '10px',
+    borderRadius: '8px',
+    textDecoration: 'none',
+    marginTop: '6px',
+  }}
+>
+  Pay ₹{total} Directly via UPI App
+</a>
                 </button>
                 <div style={styles.muted}>
                   Share your payment screenshot in WhatsApp after placing order.
