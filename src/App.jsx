@@ -469,7 +469,7 @@ export default function App() {
     marginTop: '6px',
   }}
 >
-  Pay {total} Directly via UPI App
+  Pay {grandTotal || 0} Directly via UPI App
 </a>
                 <div style={styles.muted}>
                   Share your payment screenshot in WhatsApp after placing order.
