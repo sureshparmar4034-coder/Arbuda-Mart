@@ -455,7 +455,7 @@ export default function App() {
                   {copiedUpi ? 'Copied!' : 'Copy UPI ID'}
                 </button>
                   <a
-  href={`upi://pay?pa=8978961432@ybl&pn=Arbuda%20Mart&am=${total}&cu=INR&tn=Order%20Arbuda%20Mart`}
+  href={`upi://pay?pa=8978961432@ybl&pn=Arbuda%20Mart&am=${grandTotal || 0}&cu=INR&tn=Order%20Arbuda%20Mart`}
   style={{
     display: 'block',
     textAlign: 'center',
@@ -469,9 +469,8 @@ export default function App() {
     marginTop: '6px',
   }}
 >
-  Pay ₹{total} Directly via UPI App
+  Pay {total} Directly via UPI App
 </a>
-                </button>
                 <div style={styles.muted}>
                   Share your payment screenshot in WhatsApp after placing order.
                 </div>
