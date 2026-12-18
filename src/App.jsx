@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { createClient } from '@supabase/supabase-js';
 
-const WHATSAPP_NUMBER = '918978164034'; // Replace with 91 + 10-digit WhatsApp number
+const WHATSAPP_NUMBER = '918978961432'; // Replace with 91 + 10-digit WhatsApp number
 const UPI_ID = '8978961432@ybl'; // Replace with your merchant UPI ID
 const FREE_DELIVERY_THRESHOLD = 500;
 const DELIVERY_FEE = 30;
