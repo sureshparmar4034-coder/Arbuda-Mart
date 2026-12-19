@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { createClient } from '@supabase/supabase-js';
 
-const WHATSAPP_NUMBER = '918978961432'; // Replace with 91 + 10-digit WhatsApp number
-const UPI_ID = '8978961432@ybl'; // Replace with your merchant UPI ID // Replace with your merchant UPI ID
+const WHATSAPP_NUMBER = '918978961432'; // 91 + 10-digit WhatsApp number
 const FREE_DELIVERY_THRESHOLD = 500;
 const DELIVERY_FEE = 30;
 const ORDERS_STORAGE_KEY = 'arbuda_mart_orders_v1';
@@ -15,6 +14,7 @@ const supabase =
     : null;
 
 const RAZORPAY_KEY_ID = import.meta.env.VITE_RAZORPAY_KEY_ID;
+
 const CATEGORIES = [
   'All',
   'Grains & Staples',
@@ -49,24 +49,25 @@ function loadSavedOrders() {
 
 function buildWhatsAppMessage(order) {
   const lines = [
-    `*New Order - Arbuda-Mart*`,
+    '*New Order - Arbuda-Mart*',
     `Order ID: ${order.id}`,
     `Customer: ${order.customerName}`,
     `Phone: ${order.phone}`,
     `Address: ${order.address}`,
     `Payment: ${order.paymentMode}`,
-    ``,
-    `*Items:*`,
+    `Status: ${order.status}`,
+    '',
+    '*Items:*',
     ...order.items.map(
       (item) => `- ${item.name} x ${item.qty} = ₹${item.price * item.qty}`
     ),
-    ``,
+    '',
     `Subtotal: ₹${order.subtotal}`,
     `Delivery: ${order.deliveryFee === 0 ? 'FREE' : `₹${order.deliveryFee}`}`,
     `*Total: ₹${order.total}*`,
   ];
-  if (order.paymentMode === 'UPI') {
-    lines.push(`UPI ID Paid To: ${UPI_ID}`);
+  if (order.paymentId) {
+    lines.push(`Razorpay Payment ID: ${order.paymentId}`);
   }
   return lines.join('\n');
 }
@@ -74,15 +75,13 @@ function buildWhatsAppMessage(order) {
 export default function App() {
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('All');
-  const [cart, setCart] = useState([]); // { id, name, price, unit, qty }
+  const [cart, setCart] = useState([]);
   const [orders, setOrders] = useState(loadSavedOrders);
   const [showOrders, setShowOrders] = useState(false);
-
   const [customerName, setCustomerName] = useState('');
   const [phone, setPhone] = useState('');
   const [address, setAddress] = useState('');
-  const [paymentMode, setPaymentMode] = useState('COD');
-  const [copiedUpi, setCopiedUpi] = useState(false);
+  const [paymentMode, setPaymentMode] = useState('RAZORPAY'); // 'RAZORPAY' | 'COD'
   const [errorMsg, setErrorMsg] = useState('');
   const [lastOrder, setLastOrder] = useState(null);
   const [submitting, setSubmitting] = useState(false);
@@ -111,12 +110,10 @@ export default function App() {
     () => cart.reduce((sum, item) => sum + item.qty, 0),
     [cart]
   );
-
   const subtotal = useMemo(
     () => cart.reduce((sum, item) => sum + item.price * item.qty, 0),
     [cart]
   );
-
   const deliveryFee =
     subtotal === 0 || subtotal >= FREE_DELIVERY_THRESHOLD ? 0 : DELIVERY_FEE;
   const amountForFreeDelivery = Math.max(0, FREE_DELIVERY_THRESHOLD - subtotal);
@@ -147,53 +144,7 @@ export default function App() {
     setCart((prev) => prev.filter((i) => i.id !== id));
   }
 
-  async function handleCopyUpi() {
-    try {
-      await navigator.clipboard.writeText(UPI_ID);
-      setCopiedUpi(true);
-      setTimeout(() => setCopiedUpi(false), 2000);
-    } catch {
-      setErrorMsg(`Copy UPI ID manually: ${UPI_ID}`);
-    }
-  }
-
-  async function handlePlaceOrder(e) {
-    e.preventDefault();
-    setErrorMsg('');
-
-    const cleanPhone = phone.replace(/\D/g, '');
-    if (cart.length === 0) {
-      setErrorMsg('Your basket is empty. Add at least one item.');
-      return;
-    }
-    if (!customerName.trim()) {
-      setErrorMsg('Please enter your name.');
-      return;
-    }
-    if (cleanPhone.length !== 10) {
-      setErrorMsg('Please enter a valid 10-digit mobile number.');
-      return;
-    }
-    if (!address.trim()) {
-      setErrorMsg('Please enter your house, street, or landmark.');
-      return;
-    }
-
-    setSubmitting(true);
-    const order = {
-      id: `ARB-${Date.now().toString().slice(-6)}`,
-      createdAt: new Date().toISOString(),
-      customerName: customerName.trim(),
-      phone: cleanPhone,
-      address: address.trim(),
-      paymentMode,
-      items: cart,
-      subtotal,
-      deliveryFee,
-      total: grandTotal,
-      status: 'New',
-    };
-
+  async function saveAndSendOrder(order) {
     if (supabase) {
       try {
         await supabase.from('orders').insert({
@@ -216,12 +167,93 @@ export default function App() {
     setOrders((prev) => [order, ...prev]);
     setLastOrder(order);
     setCart([]);
-
     const waUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
       buildWhatsAppMessage(order)
     )}`;
     window.open(waUrl, '_blank', 'noopener,noreferrer');
     setSubmitting(false);
+  }
+
+  async function handlePlaceOrder(e) {
+    e.preventDefault();
+    setErrorMsg('');
+    const cleanPhone = phone.replace(/\D/g, '');
+
+    if (cart.length === 0) {
+      setErrorMsg('Your basket is empty. Add at least one item.');
+      return;
+    }
+    if (!customerName.trim()) {
+      setErrorMsg('Please enter your name.');
+      return;
+    }
+    if (cleanPhone.length !== 10) {
+      setErrorMsg('Please enter a valid 10-digit mobile number.');
+      return;
+    }
+    if (!address.trim()) {
+      setErrorMsg('Please enter your house, street, or landmark.');
+      return;
+    }
+
+    setSubmitting(true);
+    const orderId = `ARB-${Date.now().toString().slice(-6)}`;
+    const baseOrder = {
+      id: orderId,
+      createdAt: new Date().toISOString(),
+      customerName: customerName.trim(),
+      phone: cleanPhone,
+      address: address.trim(),
+      paymentMode,
+      items: cart,
+      subtotal,
+      deliveryFee,
+      total: grandTotal,
+    };
+
+    if (paymentMode === 'COD') {
+      await saveAndSendOrder({
+        ...baseOrder,
+        status: 'COD - Pending',
+      });
+      return;
+    }
+
+    if (!window.Razorpay || !RAZORPAY_KEY_ID) {
+      setErrorMsg(
+        'Razorpay is not configured. Add VITE_RAZORPAY_KEY_ID in Vercel and redeploy.'
+      );
+      setSubmitting(false);
+      return;
+    }
+
+    const rzp = new window.Razorpay({
+      key: RAZORPAY_KEY_ID,
+      amount: grandTotal * 100,
+      currency: 'INR',
+      name: 'Arbuda-Mart',
+      description: `Order ${orderId}`,
+      prefill: {
+        name: baseOrder.customerName,
+        contact: baseOrder.phone,
+      },
+      theme: { color: '#16a34a' },
+      handler: async (response) => {
+        await saveAndSendOrder({
+          ...baseOrder,
+          paymentId: response.razorpay_payment_id,
+          status: `Paid (${response.razorpay_payment_id})`,
+        });
+      },
+      modal: {
+        ondismiss: () => {
+          setErrorMsg('Payment cancelled. Your basket is still saved.');
+          setSubmitting(false);
+        },
+      },
+    });
+
+    rzp.open();
   }
 
   return (
@@ -256,7 +288,8 @@ export default function App() {
             orders.map((o) => (
               <div key={o.id} style={styles.orderCard}>
                 <div>
-                  <strong>{o.id}</strong> • {o.paymentMode} • ₹{o.total}
+                  <strong>{o.id}</strong> • {o.paymentMode} • ₹{o.total} •{' '}
+                  {o.status}
                 </div>
                 <div style={styles.muted}>
                   {o.customerName} ({o.phone}) — {o.address}
@@ -431,55 +464,30 @@ export default function App() {
                 <input
                   type="radio"
                   name="payment"
-                  checked={paymentMode === 'COD'}
-                  onChange={() => setPaymentMode('COD')}
+                  checked={paymentMode === 'RAZORPAY'}
+                  onChange={() => setPaymentMode('RAZORPAY')}
                 />{' '}
-                Cash on Delivery
+                Razorpay (Online)
               </label>
               <label>
                 <input
                   type="radio"
                   name="payment"
-                  checked={paymentMode === 'UPI'}
-                  onChange={() => setPaymentMode('UPI')}
+                  checked={paymentMode === 'COD'}
+                  onChange={() => setPaymentMode('COD')}
                 />{' '}
-                UPI
+                Cash on Delivery
               </label>
             </div>
 
-            {paymentMode === 'UPI' && (
-  <div style={styles.upiBox}>
-    <a
-      href={`phonepe://pay?pa=${encodeURIComponent(UPI_ID)}&pn=Arbuda%20Mart&am=${grandTotal || 0}&cu=INR`}
-      style={{ display: 'block', textAlign: 'center', background: '#5f259f', color: '#fff', fontWeight: 700, padding: '10px', borderRadius: '8px', textDecoration: 'none' }}
-    >
-      Open PhonePe (₹{grandTotal || 0})
-    </a>
-    <a
-      href={`tez://upi/pay?pa=${encodeURIComponent(UPI_ID)}&pn=Arbuda%20Mart&am=${grandTotal || 0}&cu=INR`}
-      style={{ display: 'block', textAlign: 'center', background: '#1a73e8', color: '#fff', fontWeight: 700, padding: '10px', borderRadius: '8px', textDecoration: 'none' }}
-    >
-      Open GPay (₹{grandTotal || 0})
-    </a>
-    <a
-      href={`upi://pay?pa=${encodeURIComponent(UPI_ID)}&pn=Arbuda%20Mart&am=${grandTotal || 0}&cu=INR&tn=Order%20Arbuda%20Mart`}
-      style={{ display: 'block', textAlign: 'center', background: '#16a34a', color: '#fff', fontWeight: 700, padding: '10px', borderRadius: '8px', textDecoration: 'none' }}
-    >
-      Other UPI Apps (₹{grandTotal || 0})
-    </a>
-  </div>
-)}
-
             {errorMsg && <div style={styles.errorBox}>{errorMsg}</div>}
 
-            <button
-              type="submit"
-              disabled={submitting}
-              style={styles.submitBtn}
-            >
+            <button type="submit" disabled={submitting} style={styles.submitBtn}>
               {submitting
-                ? 'Preparing Order...'
-                : `Place Order • ₹${grandTotal}`}
+                ? 'Processing...'
+                : paymentMode === 'COD'
+                  ? `Place COD Order • ₹${grandTotal}`
+                  : `Pay with Razorpay • ₹${grandTotal}`}
             </button>
           </form>
         </aside>
@@ -603,7 +611,12 @@ const styles = {
   },
   h2: { margin: 0, fontSize: '1.15rem' },
   muted: { color: '#64748b', fontSize: '0.85rem' },
-  cartList: { marginTop: '12px', display: 'flex', flexDirection: 'column', gap: '10px' },
+  cartList: {
+    marginTop: '12px',
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '10px',
+  },
   cartRow: {
     display: 'flex',
     justifyContent: 'space-between',
@@ -629,9 +642,25 @@ const styles = {
     cursor: 'pointer',
     fontSize: '0.8rem',
   },
-  hint: { fontSize: '0.85rem', color: '#b45309', background: '#fef3c7', padding: '8px', borderRadius: '8px' },
-  summary: { display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '0.95rem' },
-  form: { marginTop: '14px', display: 'flex', flexDirection: 'column', gap: '10px' },
+  hint: {
+    fontSize: '0.85rem',
+    color: '#b45309',
+    background: '#fef3c7',
+    padding: '8px',
+    borderRadius: '8px',
+  },
+  summary: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '4px',
+    fontSize: '0.95rem',
+  },
+  form: {
+    marginTop: '14px',
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '10px',
+  },
   input: {
     width: '100%',
     padding: '10px',
@@ -640,16 +669,7 @@ const styles = {
     boxSizing: 'border-box',
     fontFamily: 'inherit',
   },
-  paymentRow: { display: 'flex', gap: '16px', fontSize: '0.9rem' },
-  upiBox: {
-    background: '#f1f5f9',
-    borderRadius: '8px',
-    padding: '10px',
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '6px',
-    fontSize: '0.88rem',
-  },
+  paymentRow: { display: 'flex', gap: '16px', fontSize: '0.9rem', flexWrap: 'wrap' },
   errorBox: {
     background: '#fee2e2',
     color: '#991b1b',
