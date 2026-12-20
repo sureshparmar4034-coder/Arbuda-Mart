@@ -21,92 +21,22 @@ const CATEGORIES = [
 ];
 
 const PRODUCTS = [
-  {
-    id: "sona-masoori-5kg",
-    name: "Sona Masoori Rice (5 kg)",
-    unit: "5 kg bag",
-    price: 295,
-    category: "Grains & Staples",
-    emoji: "🍚",
-  },
-  {
-    id: "chakki-atta-10kg",
-    name: "Whole Wheat Chakki Atta (10 kg)",
-    unit: "10 kg bag",
-    price: 430,
-    category: "Grains & Staples",
-    emoji: "🌾",
-  },
-  {
-    id: "toor-dal-1kg",
-    name: "Toor Dal Unpolished (1 kg)",
-    unit: "1 kg pack",
-    price: 165,
-    category: "Pulses & Lentils",
-    emoji: "🫘",
-  },
-  {
-    id: "moong-dal-1kg",
-    name: "Moong Dal Split (1 kg)",
-    unit: "1 kg pack",
-    price: 148,
-    category: "Pulses & Lentils",
-    emoji: "🫛",
-  },
-  {
-    id: "groundnut-oil-1l",
-    name: "Groundnut Cooking Oil (1 L)",
-    unit: "1 L pouch",
-    price: 195,
-    category: "Oils & Ghee",
-    emoji: "🛢️",
-  },
-  {
-    id: "desi-ghee-500ml",
-    name: "Desi Cow Ghee (500 ml)",
-    unit: "500 ml jar",
-    price: 360,
-    category: "Oils & Ghee",
-    emoji: "🫙",
-  },
-  {
-    id: "haldi-200g",
-    name: "Haldi Powder (200 g)",
-    unit: "200 g pack",
-    price: 68,
-    category: "Spices & Masala",
-    emoji: "🟡",
-  },
-  {
-    id: "chilli-500g",
-    name: "Red Chilli Powder (500 g)",
-    unit: "500 g pack",
-    price: 175,
-    category: "Spices & Masala",
-    emoji: "🌶️",
-  },
-  {
-    id: "jaggery-1kg",
-    name: "Jaggery / Gud (1 kg)",
-    unit: "1 kg block",
-    price: 72,
-    category: "Daily Essentials",
-    emoji: "🧱",
-  },
-  {
-    id: "tea-dust-500g",
-    name: "Tea Dust Premium (500 g)",
-    unit: "500 g pack",
-    price: 185,
-    category: "Daily Essentials",
-    emoji: "🍵",
-  },
+  { id: "sona-masoori-5kg", name: "Sona Masoori Rice (5 kg)", unit: "5 kg bag", price: 295, category: "Grains & Staples", emoji: "🍚" },
+  { id: "chakki-atta-10kg", name: "Whole Wheat Chakki Atta (10 kg)", unit: "10 kg bag", price: 430, category: "Grains & Staples", emoji: "🌾" },
+  { id: "toor-dal-1kg", name: "Toor Dal Unpolished (1 kg)", unit: "1 kg pack", price: 165, category: "Pulses & Lentils", emoji: "🫘" },
+  { id: "moong-dal-1kg", name: "Moong Dal Split (1 kg)", unit: "1 kg pack", price: 148, category: "Pulses & Lentils", emoji: "🫛" },
+  { id: "groundnut-oil-1l", name: "Groundnut Cooking Oil (1 L)", unit: "1 L pouch", price: 195, category: "Oils & Ghee", emoji: "🛢️" },
+  { id: "desi-ghee-500ml", name: "Desi Cow Ghee (500 ml)", unit: "500 ml jar", price: 360, category: "Oils & Ghee", emoji: "🫙" },
+  { id: "haldi-200g", name: "Haldi Powder (200 g)", unit: "200 g pack", price: 68, category: "Spices & Masala", emoji: "🟡" },
+  { id: "chilli-500g", name: "Red Chilli Powder (500 g)", unit: "500 g pack", price: 175, category: "Spices & Masala", emoji: "🌶️" },
+  { id: "jaggery-1kg", name: "Jaggery / Gud (1 kg)", unit: "1 kg block", price: 72, category: "Daily Essentials", emoji: "🧱" },
+  { id: "tea-dust-500g", name: "Tea Dust Premium (500 g)", unit: "500 g pack", price: 185, category: "Daily Essentials", emoji: "🍵" },
 ];
 
 export default function App() {
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState("all");
-  const [cart, setCart] = useState({}); // { [productId]: qty }
+  const [cart, setCart] = useState({});
   const [orders, setOrders] = useState([]);
   const [showOrders, setShowOrders] = useState(false);
 
@@ -139,8 +69,7 @@ export default function App() {
   const filteredProducts = useMemo(() => {
     const q = search.trim().toLowerCase();
     return PRODUCTS.filter((p) => {
-      const matchesCat =
-        activeCategory === "all" || p.category === activeCategory;
+      const matchesCat = activeCategory === "all" || p.category === activeCategory;
       const matchesQuery =
         !q ||
         p.name.toLowerCase().includes(q) ||
@@ -241,7 +170,6 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-[#f4f6f8] text-slate-900 pb-24 lg:pb-10">
-      {/* Top Blinkit-style Header */}
       <header className="sticky top-0 z-30 border-b border-emerald-900/10 bg-white/95 backdrop-blur">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3">
           <div className="flex items-center gap-3">
@@ -254,7 +182,7 @@ export default function App() {
                   Arbuda-Mart
                 </h1>
                 <span className="rounded-md bg-emerald-100 px-2 py-0.5 text-[11px] font-bold text-emerald-800">
-                  ⚡ 15 MINS
+                  15 MINS
                 </span>
               </div>
               <p className="text-xs text-slate-500">
@@ -275,27 +203,21 @@ export default function App() {
               href="#checkout-panel"
               className="rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-emerald-700"
             >
-              🛒 Cart ({itemCount})
+              Cart ({itemCount})
             </a>
           </div>
         </div>
 
-        {/* Search + Category Pills */}
         <div className="border-t border-slate-100 bg-white">
           <div className="mx-auto max-w-7xl px-4 py-2.5 space-y-2.5">
-            <div className="relative">
-              <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm">
-                🔍
-              </span>
-              <input
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search rice, dal, oil, masala..."
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-10 pr-4 text-sm focus:border-emerald-600 focus:bg-white focus:outline-none"
-              />
-            </div>
+            <input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search rice, dal, oil, masala..."
+              className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 px-4 text-sm focus:border-emerald-600 focus:bg-white focus:outline-none"
+            />
 
-            <div className="flex gap-2 overflow-x-auto pb-1 no-scrollbar">
+            <div className="flex gap-2 overflow-x-auto pb-1">
               {CATEGORIES.map((cat) => {
                 const active = activeCategory === cat.id;
                 return (
@@ -318,7 +240,6 @@ export default function App() {
         </div>
       </header>
 
-      {/* Optional Orders Drawer */}
       {showOrders && (
         <div className="mx-auto max-w-7xl px-4 pt-4">
           <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
@@ -360,9 +281,7 @@ export default function App() {
         </div>
       )}
 
-      {/* Main Storefront + Blinkit Cart Panel */}
       <main className="mx-auto grid max-w-7xl grid-cols-1 gap-6 px-4 pt-5 lg:grid-cols-12">
-        {/* Product Grid */}
         <section className="lg:col-span-8">
           <div className="mb-3 flex items-center justify-between">
             <h2 className="text-base font-extrabold text-slate-900">
@@ -384,7 +303,7 @@ export default function App() {
                   <div>
                     <div className="relative mb-3 flex h-28 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-50/70 to-amber-50/70 text-5xl">
                       <span className="absolute left-2 top-2 rounded bg-white/90 px-1.5 py-0.5 text-[10px] font-extrabold text-emerald-800 shadow-2xs">
-                        ⚡ 15 MINS
+                        15 MINS
                       </span>
                       {product.emoji}
                     </div>
@@ -415,9 +334,9 @@ export default function App() {
                         <button
                           type="button"
                           onClick={() => decItem(product.id)}
-                          className="px-2.5 py-1 text-xs font-extrabold hover:bg-emerald-700 rounded-l-lg"
+                          className="rounded-l-lg px-2.5 py-1 text-xs font-extrabold hover:bg-emerald-700"
                         >
-                          −
+                          -
                         </button>
                         <span className="min-w-5 text-center text-xs font-extrabold">
                           {qty}
@@ -425,7 +344,7 @@ export default function App() {
                         <button
                           type="button"
                           onClick={() => addItem(product.id)}
-                          className="px-2.5 py-1 text-xs font-extrabold hover:bg-emerald-700 rounded-r-lg"
+                          className="rounded-r-lg px-2.5 py-1 text-xs font-extrabold hover:bg-emerald-700"
                         >
                           +
                         </button>
@@ -438,7 +357,6 @@ export default function App() {
           </div>
         </section>
 
-        {/* Right Panel: Blinkit-style Cart (NO Razorpay / COD radios) */}
         <aside id="checkout-panel" className="lg:col-span-4">
           <div className="sticky top-32 overflow-hidden rounded-2xl border border-emerald-900/10 bg-white shadow-sm">
             <div className="flex items-center justify-between border-b border-slate-100 bg-gradient-to-r from-emerald-50 to-amber-50/70 px-4 py-3.5">
@@ -450,12 +368,162 @@ export default function App() {
                 </span>
               </div>
               <span className="rounded-md bg-amber-300 px-2 py-0.5 text-[11px] font-black text-slate-900">
-                ⚡ 15 MINS
+                15 MINS
               </span>
             </div>
 
-            {/* Free Delivery Meter */}
             <div className="border-b border-slate-100 bg-emerald-50/50 px-4 py-2.5">
               <p className="text-xs font-semibold text-emerald-900">
-                {subtotal > 0 && remainingForFree ===   ? "🎉 Unlocked FREE delivery in
-                 
+                {subtotal > 0 && remainingForFree === 0 ? "Unlocked FREE delivery in Alugunoor!" : `Add ₹${remainingForFree} more for FREE delivery`}
+              </p>
+              <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-emerald-100">
+                <div
+                  className="h-full rounded-full bg-emerald-600 transition-all duration-300"
+                  style={{ width: `${progressPct}%` }}
+                />
+              </div>
+            </div>
+
+            <div className="max-h-72 divide-y divide-slate-100 overflow-y-auto px-4">
+              {cartItems.length === 0 ? (
+                <div className="py-10 text-center">
+                  <p className="text-sm font-bold text-slate-700">Your cart is empty</p>
+                  <p className="mt-1 text-xs text-slate-500">
+                    Tap ADD on rice, dal, oil, or masala to start.
+                  </p>
+                </div>
+              ) : (
+                cartItems.map((item) => (
+                  <div
+                    key={item.id}
+                    className="flex items-center justify-between gap-3 py-3"
+                  >
+                    <div className="flex min-w-0 items-center gap-2.5">
+                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200/70 bg-slate-50 text-xl">
+                        {item.emoji}
+                      </div>
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-bold text-slate-900">
+                          {item.name}
+                        </p>
+                        <p className="text-xs text-slate-500">{item.unit}</p>
+                        <p className="text-xs font-extrabold text-slate-800">
+                          ₹{item.price * item.qty}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center rounded-lg bg-emerald-600 text-white">
+                      <button
+                        type="button"
+                        onClick={() => decItem(item.id)}
+                        className="rounded-l-lg px-2.5 py-1 text-sm font-bold hover:bg-emerald-700"
+                      >
+                        -
+                      </button>
+                      <span className="min-w-6 text-center text-xs font-extrabold">
+                        {item.qty}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => addItem(item.id)}
+                        className="rounded-r-lg px-2.5 py-1 text-sm font-bold hover:bg-emerald-700"
+                      >
+                        +
+                      </button>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+
+            {lastOrder && (
+              <div className="mx-4 my-3 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-900">
+                <p className="font-extrabold">Order Confirmed ({lastOrder.id || "Saved"})</p>
+                <p className="mt-0.5">Total ₹{lastOrder.total} • Dispatching in ~15 mins.</p>
+              </div>
+            )}
+
+            {errorMsg && (
+              <div className="mx-4 my-3 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs font-medium text-rose-800">
+                {errorMsg}
+              </div>
+            )}
+
+            {cartItems.length > 0 && (
+              <form
+                onSubmit={handlePlaceOrder}
+                className="space-y-3 border-t border-slate-100 p-4"
+              >
+                <div className="space-y-1.5 rounded-xl bg-slate-50 p-3 text-xs">
+                  <div className="flex justify-between text-slate-600">
+                    <span>Item total</span>
+                    <span>₹{subtotal}</span>
+                  </div>
+                  <div className="flex justify-between text-slate-600">
+                    <span>Delivery charge</span>
+                    <span className={deliveryFee === 0 ? "font-bold text-emerald-700" : ""}>
+                      {deliveryFee === 0 ? "FREE" : `₹${deliveryFee}`}
+                    </span>
+                  </div>
+                  <div className="flex justify-between border-t border-slate-200 pt-1.5 text-sm font-black text-slate-900">
+                    <span>To Pay</span>
+                    <span>₹{total}</span>
+                  </div>
+                </div>
+
+                <input
+                  required
+                  value={customerName}
+                  onChange={(e) => setCustomerName(e.target.value)}
+                  placeholder="Customer name"
+                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
+                />
+                <input
+                  required
+                  type="tel"
+                  pattern="[0-9]{10}"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder="Mobile number (10 digits)"
+                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
+                />
+                <textarea
+                  required
+                  rows={2}
+                  value={address}
+                  onChange={(e) => setAddress(e.target.value)}
+                  placeholder="House / street / landmark in Alugunoor or nearby"
+                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
+                />
+
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="flex w-full items-center justify-between rounded-xl bg-emerald-600 px-4 py-3 text-sm font-extrabold text-white hover:bg-emerald-700 disabled:opacity-60"
+                >
+                  <span>{submitting ? "Placing order..." : "Place Order"}</span>
+                  <span>₹{total}</span>
+                </button>
+              </form>
+            )}
+          </div>
+        </aside>
+      </main>
+
+      {itemCount > 0 && (
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-emerald-900/15 bg-white/95 p-3 backdrop-blur lg:hidden">
+          <a
+            href="#checkout-panel"
+            className="flex items-center justify-between rounded-xl bg-emerald-600 px-4 py-3 text-white shadow-md"
+          >
+            <div className="text-xs font-extrabold">
+              {itemCount} {itemCount === 1 ? "item" : "items"} • ₹{total}
+            </div>
+            <div className="text-xs font-black tracking-wide">View Cart</div>
+          </a>
+        </div>
+      )}
+    </div>
+  );
+}
