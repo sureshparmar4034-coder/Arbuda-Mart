@@ -1,939 +1,461 @@
-import { useEffect, useMemo, useState } from 'react';
-import { createClient } from '@supabase/supabase-js';
+import React, { useEffect, useMemo, useState } from "react";
+import { createClient } from "@supabase/supabase-js";
 
-const WHATSAPP_NUMBER = '918978961432'; // 91 + 10-digit WhatsApp number
 const FREE_DELIVERY_THRESHOLD = 500;
-const DELIVERY_FEE = 30;
-const ORDERS_STORAGE_KEY = 'arbuda_mart_orders_v1';
+const DELIVERY_FEE = 25;
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
+const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY;
 const supabase =
-  supabaseUrl && supabaseAnonKey
-    ? createClient(supabaseUrl, supabaseAnonKey)
+  SUPABASE_URL && SUPABASE_ANON_KEY
+    ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
     : null;
 
-const RAZORPAY_KEY_ID = import.meta.env.VITE_RAZORPAY_KEY_ID;
-
 const CATEGORIES = [
-  'All',
-  'Grains & Staples',
-  'Pulses & Lentils',
-  'Oils & Ghee',
-  'Spices & Masala',
-  'Daily Essentials',
+  { id: "all", label: "All", emoji: "🛒" },
+  { id: "Grains & Staples", label: "Grains & Staples", emoji: "🌾" },
+  { id: "Pulses & Lentils", label: "Pulses & Lentils", emoji: "🫘" },
+  { id: "Oils & Ghee", label: "Oils & Ghee", emoji: "🛢️" },
+  { id: "Spices & Masala", label: "Spices & Masala", emoji: "🌶️" },
+  { id: "Daily Essentials", label: "Daily Essentials", emoji: "🥛" },
 ];
-
-const CATEGORY_ICONS = {
-  All: '🛒',
-  'Grains & Staples': '🌾',
-  'Pulses & Lentils': '🫘',
-  'Oils & Ghee': '🛢️',
-  'Spices & Masala': '🌶️',
-  'Daily Essentials': '🥛',
-};
-
-const PRODUCT_ICONS = {
-  1: '🍚',
-  2: '🌾',
-  3: '🫘',
-  4: '🫛',
-  5: '🛢️',
-  6: '🫙',
-  7: '🟡',
-  8: '🌶️',
-  9: '🧱',
-  10: '🍵',
-};
 
 const PRODUCTS = [
-  { id: 1, name: 'Sona Masoori Rice (5 kg)', category: 'Grains & Staples', price: 295, unit: '5 kg bag' },
-  { id: 2, name: 'Whole Wheat Chakki Atta (10 kg)', category: 'Grains & Staples', price: 430, unit: '10 kg bag' },
-  { id: 3, name: 'Toor Dal Unpolished (1 kg)', category: 'Pulses & Lentils', price: 165, unit: '1 kg pack' },
-  { id: 4, name: 'Moong Dal Split (1 kg)', category: 'Pulses & Lentils', price: 148, unit: '1 kg pack' },
-  { id: 5, name: 'Groundnut Cooking Oil (1 L)', category: 'Oils & Ghee', price: 195, unit: '1 L pouch' },
-  { id: 6, name: 'Desi Cow Ghee (500 ml)', category: 'Oils & Ghee', price: 360, unit: '500 ml jar' },
-  { id: 7, name: 'Haldi Powder (200 g)', category: 'Spices & Masala', price: 68, unit: '200 g pack' },
-  { id: 8, name: 'Red Chilli Powder (500 g)', category: 'Spices & Masala', price: 175, unit: '500 g pack' },
-  { id: 9, name: 'Jaggery / Gud (1 kg)', category: 'Daily Essentials', price: 72, unit: '1 kg block' },
-  { id: 10, name: 'Tea Dust Premium (500 g)', category: 'Daily Essentials', price: 185, unit: '500 g pack' },
+  {
+    id: "sona-masoori-5kg",
+    name: "Sona Masoori Rice (5 kg)",
+    unit: "5 kg bag",
+    price: 295,
+    category: "Grains & Staples",
+    emoji: "🍚",
+  },
+  {
+    id: "chakki-atta-10kg",
+    name: "Whole Wheat Chakki Atta (10 kg)",
+    unit: "10 kg bag",
+    price: 430,
+    category: "Grains & Staples",
+    emoji: "🌾",
+  },
+  {
+    id: "toor-dal-1kg",
+    name: "Toor Dal Unpolished (1 kg)",
+    unit: "1 kg pack",
+    price: 165,
+    category: "Pulses & Lentils",
+    emoji: "🫘",
+  },
+  {
+    id: "moong-dal-1kg",
+    name: "Moong Dal Split (1 kg)",
+    unit: "1 kg pack",
+    price: 148,
+    category: "Pulses & Lentils",
+    emoji: "🫛",
+  },
+  {
+    id: "groundnut-oil-1l",
+    name: "Groundnut Cooking Oil (1 L)",
+    unit: "1 L pouch",
+    price: 195,
+    category: "Oils & Ghee",
+    emoji: "🛢️",
+  },
+  {
+    id: "desi-ghee-500ml",
+    name: "Desi Cow Ghee (500 ml)",
+    unit: "500 ml jar",
+    price: 360,
+    category: "Oils & Ghee",
+    emoji: "🫙",
+  },
+  {
+    id: "haldi-200g",
+    name: "Haldi Powder (200 g)",
+    unit: "200 g pack",
+    price: 68,
+    category: "Spices & Masala",
+    emoji: "🟡",
+  },
+  {
+    id: "chilli-500g",
+    name: "Red Chilli Powder (500 g)",
+    unit: "500 g pack",
+    price: 175,
+    category: "Spices & Masala",
+    emoji: "🌶️",
+  },
+  {
+    id: "jaggery-1kg",
+    name: "Jaggery / Gud (1 kg)",
+    unit: "1 kg block",
+    price: 72,
+    category: "Daily Essentials",
+    emoji: "🧱",
+  },
+  {
+    id: "tea-dust-500g",
+    name: "Tea Dust Premium (500 g)",
+    unit: "500 g pack",
+    price: 185,
+    category: "Daily Essentials",
+    emoji: "🍵",
+  },
 ];
 
-function loadSavedOrders() {
-  try {
-    const raw = localStorage.getItem(ORDERS_STORAGE_KEY);
-    const parsed = raw ? JSON.parse(raw) : [];
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
-}
-
-function buildWhatsAppMessage(order) {
-  const lines = [
-    '*New Order - Arbuda-Mart*',
-    `Order ID: ${order.id}`,
-    `Customer: ${order.customerName}`,
-    `Phone: ${order.phone}`,
-    `Address: ${order.address}`,
-    `Payment: ${order.paymentMode}`,
-    `Status: ${order.status}`,
-    '',
-    '*Items:*',
-    ...order.items.map(
-      (item) => `- ${item.name} x ${item.qty} = ₹${item.price * item.qty}`
-    ),
-    '',
-    `Subtotal: ₹${order.subtotal}`,
-    `Delivery: ${order.deliveryFee === 0 ? 'FREE' : `₹${order.deliveryFee}`}`,
-    `*Total: ₹${order.total}*`,
-  ];
-  if (order.paymentId) {
-    lines.push(`Razorpay Payment ID: ${order.paymentId}`);
-  }
-  return lines.join('\n');
-}
-
 export default function App() {
-  const [search, setSearch] = useState('');
-  const [category, setCategory] = useState('All');
-  const [cart, setCart] = useState([]);
-  const [orders, setOrders] = useState(loadSavedOrders);
+  const [search, setSearch] = useState("");
+  const [activeCategory, setActiveCategory] = useState("all");
+  const [cart, setCart] = useState({}); // { [productId]: qty }
+  const [orders, setOrders] = useState([]);
   const [showOrders, setShowOrders] = useState(false);
-  const [customerName, setCustomerName] = useState('');
-  const [phone, setPhone] = useState('');
-  const [address, setAddress] = useState('');
-  const [paymentMode, setPaymentMode] = useState('RAZORPAY');
-  const [errorMsg, setErrorMsg] = useState('');
-  const [lastOrder, setLastOrder] = useState(null);
+
+  const [customerName, setCustomerName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [address, setAddress] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [lastOrder, setLastOrder] = useState(null);
+  const [errorMsg, setErrorMsg] = useState("");
 
   useEffect(() => {
-    try {
-      localStorage.setItem(ORDERS_STORAGE_KEY, JSON.stringify(orders));
-    } catch {
-      // Ignore storage quota errors
+    let active = true;
+    async function loadOrders() {
+      if (!supabase) return;
+      const { data, error } = await supabase
+        .from("orders")
+        .select("*")
+        .order("created_at", { ascending: false })
+        .limit(25);
+      if (!error && active && Array.isArray(data)) {
+        setOrders(data);
+      }
     }
-  }, [orders]);
+    loadOrders();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const filteredProducts = useMemo(() => {
     const q = search.trim().toLowerCase();
     return PRODUCTS.filter((p) => {
-      const matchesCat = category === 'All' || p.category === category;
+      const matchesCat =
+        activeCategory === "all" || p.category === activeCategory;
       const matchesQuery =
         !q ||
         p.name.toLowerCase().includes(q) ||
         p.category.toLowerCase().includes(q);
       return matchesCat && matchesQuery;
     });
-  }, [search, category]);
+  }, [search, activeCategory]);
 
-  const totalItems = useMemo(
-    () => cart.reduce((sum, item) => sum + item.qty, 0),
-    [cart]
-  );
-  const subtotal = useMemo(
-    () => cart.reduce((sum, item) => sum + item.price * item.qty, 0),
-    [cart]
-  );
-  const deliveryFee =
-    subtotal === 0 || subtotal >= FREE_DELIVERY_THRESHOLD ? 0 : DELIVERY_FEE;
-  const amountForFreeDelivery = Math.max(0, FREE_DELIVERY_THRESHOLD - subtotal);
-  const grandTotal = subtotal + deliveryFee;
+  const cartItems = useMemo(() => {
+    return PRODUCTS.filter((p) => (cart[p.id] || 0) > 0).map((p) => ({
+      ...p,
+      qty: cart[p.id],
+    }));
+  }, [cart]);
 
-  function addToCart(product) {
-    setErrorMsg('');
+  const { itemCount, subtotal, deliveryFee, total, remainingForFree, progressPct } =
+    useMemo(() => {
+      const count = cartItems.reduce((acc, item) => acc + item.qty, 0);
+      const sub = cartItems.reduce((acc, item) => acc + item.price * item.qty, 0);
+      const free = sub === 0 || sub >= FREE_DELIVERY_THRESHOLD;
+      const fee = free ? 0 : DELIVERY_FEE;
+      const rem = Math.max(0, FREE_DELIVERY_THRESHOLD - sub);
+      const pct = Math.min(100, Math.round((sub / FREE_DELIVERY_THRESHOLD) * 100));
+      return {
+        itemCount: count,
+        subtotal: sub,
+        deliveryFee: fee,
+        total: sub + fee,
+        remainingForFree: rem,
+        progressPct: pct,
+      };
+    }, [cartItems]);
+
+  function addItem(id) {
+    setLastOrder(null);
+    setCart((prev) => ({ ...prev, [id]: (prev[id] || 0) + 1 }));
+  }
+
+  function decItem(id) {
     setCart((prev) => {
-      const existing = prev.find((i) => i.id === product.id);
-      if (existing) {
-        return prev.map((i) =>
-          i.id === product.id ? { ...i, qty: i.qty + 1 } : i
-        );
-      }
-      return [...prev, { ...product, qty: 1 }];
+      const nextQty = (prev[id] || 0) - 1;
+      const copy = { ...prev };
+      if (nextQty <= 0) delete copy[id];
+      else copy[id] = nextQty;
+      return copy;
     });
-  }
-
-  function updateQty(id, delta) {
-    setCart((prev) =>
-      prev
-        .map((i) => (i.id === id ? { ...i, qty: i.qty + delta } : i))
-        .filter((i) => i.qty > 0)
-    );
-  }
-
-  function removeItem(id) {
-    setCart((prev) => prev.filter((i) => i.id !== id));
-  }
-
-  async function saveAndSendOrder(order) {
-    if (supabase) {
-      try {
-        await supabase.from('orders').insert({
-          order_code: order.id,
-          customer_name: order.customerName,
-          phone: order.phone,
-          address: order.address,
-          payment_mode: order.paymentMode,
-          items_json: order.items,
-          subtotal: order.subtotal,
-          delivery_fee: order.deliveryFee,
-          total: order.total,
-          status: order.status,
-        });
-      } catch {
-        // Still proceed with local save and WhatsApp dispatch
-      }
-    }
-
-    setOrders((prev) => [order, ...prev]);
-    setLastOrder(order);
-    setCart([]);
-
-    const waUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
-      buildWhatsAppMessage(order)
-    )}`;
-    window.open(waUrl, '_blank', 'noopener,noreferrer');
-    setSubmitting(false);
   }
 
   async function handlePlaceOrder(e) {
     e.preventDefault();
-    setErrorMsg('');
-    const cleanPhone = phone.replace(/\D/g, '');
-
-    if (cart.length === 0) {
-      setErrorMsg('Your basket is empty. Add at least one item.');
-      return;
-    }
-    if (!customerName.trim()) {
-      setErrorMsg('Please enter your name.');
-      return;
-    }
-    if (cleanPhone.length !== 10) {
-      setErrorMsg('Please enter a valid 10-digit mobile number.');
-      return;
-    }
-    if (!address.trim()) {
-      setErrorMsg('Please enter your house, street, or landmark.');
-      return;
-    }
-
+    if (!cartItems.length || submitting) return;
+    setErrorMsg("");
     setSubmitting(true);
-    const orderId = `ARB-${Date.now().toString().slice(-6)}`;
-    const baseOrder = {
-      id: orderId,
-      createdAt: new Date().toISOString(),
-      customerName: customerName.trim(),
-      phone: cleanPhone,
+
+    const payload = {
+      customer_name: customerName.trim(),
+      phone: phone.trim(),
       address: address.trim(),
-      paymentMode,
-      items: cart,
+      items: cartItems.map(({ id, name, unit, price, qty }) => ({
+        id,
+        name,
+        unit,
+        price,
+        qty,
+      })),
       subtotal,
-      deliveryFee,
-      total: grandTotal,
+      delivery_fee: deliveryFee,
+      total,
+      status: "CONFIRMED",
+      created_at: new Date().toISOString(),
     };
 
-    if (paymentMode === 'COD') {
-      await saveAndSendOrder({ ...baseOrder, status: 'COD - Pending' });
-      return;
-    }
+    try {
+      let savedOrder = { ...payload, id: `ORD-${Date.now().toString().slice(-6)}` };
 
-    if (!window.Razorpay || !RAZORPAY_KEY_ID) {
-      setErrorMsg(
-        'Razorpay is not configured. Add VITE_RAZORPAY_KEY_ID in Vercel and redeploy.'
-      );
+      if (supabase) {
+        const { data, error } = await supabase
+          .from("orders")
+          .insert([payload])
+          .select()
+          .single();
+        if (error) throw error;
+        if (data) savedOrder = data;
+      }
+
+      setOrders((prev) => [savedOrder, ...prev]);
+      setLastOrder(savedOrder);
+      setCart({});
+      setCustomerName("");
+      setPhone("");
+      setAddress("");
+    } catch (err) {
+      setErrorMsg(err?.message || "Could not place order. Please try again.");
+    } finally {
       setSubmitting(false);
-      return;
     }
-
-    const rzp = new window.Razorpay({
-      key: RAZORPAY_KEY_ID,
-      amount: grandTotal * 100,
-      currency: 'INR',
-      name: 'Arbuda-Mart',
-      description: `Order ${orderId}`,
-      prefill: {
-        name: baseOrder.customerName,
-        contact: baseOrder.phone,
-      },
-      theme: { color: '#0C831F' },
-      handler: async (response) => {
-        await saveAndSendOrder({
-          ...baseOrder,
-          paymentId: response.razorpay_payment_id,
-          status: `Paid (${response.razorpay_payment_id})`,
-        });
-      },
-      modal: {
-        ondismiss: () => {
-          setErrorMsg('Payment cancelled. Your basket is still saved.');
-          setSubmitting(false);
-        },
-      },
-    });
-    rzp.open();
   }
 
   return (
-    <div style={styles.page}>
-      <header style={styles.topBar}>
-        <div style={styles.topBarInner}>
-          <div style={styles.brandGroup}>
-            <div style={styles.brandBadge}>AM</div>
+    <div className="min-h-screen bg-[#f4f6f8] text-slate-900 pb-24 lg:pb-10">
+      {/* Top Blinkit-style Header */}
+      <header className="sticky top-0 z-30 border-b border-emerald-900/10 bg-white/95 backdrop-blur">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3">
+          <div className="flex items-center gap-3">
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-amber-300 font-black text-slate-900 shadow-xs">
+              AM
+            </div>
             <div>
-              <h1 style={styles.title}>Arbuda-Mart</h1>
-              <p style={styles.subtitle}>
-                Alugunoor, Karimnagar •{' '}
-                <span style={styles.freePill}>
-                  Free delivery above ₹{FREE_DELIVERY_THRESHOLD}
+              <div className="flex items-center gap-2">
+                <h1 className="text-lg font-extrabold tracking-tight text-slate-900">
+                  Arbuda-Mart
+                </h1>
+                <span className="rounded-md bg-emerald-100 px-2 py-0.5 text-[11px] font-bold text-emerald-800">
+                  ⚡ 15 MINS
                 </span>
+              </div>
+              <p className="text-xs text-slate-500">
+                Alugunoor, Karimnagar • Free delivery above ₹{FREE_DELIVERY_THRESHOLD}
               </p>
             </div>
           </div>
-          <button
-            type="button"
-            style={styles.ordersBtn}
-            onClick={() => setShowOrders((v) => !v)}
-          >
-            Orders ({orders.length})
-          </button>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setShowOrders((v) => !v)}
+              className="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-800 hover:bg-slate-50"
+            >
+              Orders ({orders.length})
+            </button>
+            <a
+              href="#checkout-panel"
+              className="rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-emerald-700"
+            >
+              🛒 Cart ({itemCount})
+            </a>
+          </div>
         </div>
 
-        <div style={styles.searchWrap}>
-          <input
-            type="search"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="🔍  Search rice, dal, oil, masala..."
-            style={styles.search}
-          />
-        </div>
+        {/* Search + Category Pills */}
+        <div className="border-t border-slate-100 bg-white">
+          <div className="mx-auto max-w-7xl px-4 py-2.5 space-y-2.5">
+            <div className="relative">
+              <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm">
+                🔍
+              </span>
+              <input
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search rice, dal, oil, masala..."
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-10 pr-4 text-sm focus:border-emerald-600 focus:bg-white focus:outline-none"
+              />
+            </div>
 
-        <div style={styles.catStrip}>
-          <div style={styles.cats}>
-            {CATEGORIES.map((cat) => {
-              const active = category === cat;
-              return (
-                <button
-                  key={cat}
-                  type="button"
-                  onClick={() => setCategory(cat)}
-                  style={{
-                    ...styles.catBtn,
-                    ...(active ? styles.catBtnActive : null),
-                  }}
-                >
-                  <span>{CATEGORY_ICONS[cat]}</span>
-                  <span>{cat}</span>
-                </button>
-              );
-            })}
+            <div className="flex gap-2 overflow-x-auto pb-1 no-scrollbar">
+              {CATEGORIES.map((cat) => {
+                const active = activeCategory === cat.id;
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() => setActiveCategory(cat.id)}
+                    className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
+                      active
+                        ? "bg-emerald-700 text-white shadow-xs"
+                        : "bg-slate-100 text-slate-700 hover:bg-slate-200/70"
+                    }`}
+                  >
+                    {cat.emoji} {cat.label}
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
       </header>
 
-      <div style={styles.container}>
-        {showOrders && (
-          <section style={styles.panel}>
-            <div style={styles.panelHeader}>
-              <h2 style={styles.h2}>Recent Orders (This Device)</h2>
+      {/* Optional Orders Drawer */}
+      {showOrders && (
+        <div className="mx-auto max-w-7xl px-4 pt-4">
+          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+            <div className="flex items-center justify-between mb-3">
+              <h2 className="text-sm font-extrabold">Recent Orders ({orders.length})</h2>
               <button
                 type="button"
-                style={styles.closeBtn}
                 onClick={() => setShowOrders(false)}
+                className="text-xs font-semibold text-emerald-700"
               >
                 Close
               </button>
             </div>
             {orders.length === 0 ? (
-              <p style={styles.muted}>No orders placed on this browser yet.</p>
+              <p className="text-xs text-slate-500">No orders placed yet.</p>
             ) : (
-              orders.map((o) => (
-                <div key={o.id} style={styles.orderCard}>
-                  <div>
-                    <strong>{o.id}</strong> • {o.paymentMode} • ₹{o.total} •{' '}
-                    <span style={styles.statusTag}>{o.status}</span>
+              <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                {orders.map((o, idx) => (
+                  <div
+                    key={o.id || idx}
+                    className="rounded-xl border border-slate-100 bg-slate-50 p-3 text-xs"
+                  >
+                    <div className="flex justify-between font-bold text-slate-900">
+                      <span>{o.customer_name || "Customer"}</span>
+                      <span>₹{o.total}</span>
+                    </div>
+                    <p className="mt-1 text-slate-500 truncate">{o.address}</p>
+                    <p className="mt-1 text-[11px] font-semibold text-emerald-700">
+                      {Array.isArray(o.items)
+                        ? o.items.reduce((s, i) => s + (i.qty || 1), 0)
+                        : 0}{" "}
+                      items • {o.status || "CONFIRMED"}
+                    </p>
                   </div>
-                  <div style={styles.muted}>
-                    {o.customerName} ({o.phone}) — {o.address}
-                  </div>
-                </div>
-              ))
+                ))}
+              </div>
             )}
-          </section>
-        )}
+          </div>
+        </div>
+      )}
 
-        <main style={styles.layout}>
-          <section style={styles.grid}>
+      {/* Main Storefront + Blinkit Cart Panel */}
+      <main className="mx-auto grid max-w-7xl grid-cols-1 gap-6 px-4 pt-5 lg:grid-cols-12">
+        {/* Product Grid */}
+        <section className="lg:col-span-8">
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="text-base font-extrabold text-slate-900">
+              {activeCategory === "all" ? "Everyday Kirana" : activeCategory}
+            </h2>
+            <span className="text-xs font-medium text-slate-500">
+              {filteredProducts.length} items
+            </span>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             {filteredProducts.map((product) => {
-              const inCart = cart.find((i) => i.id === product.id);
+              const qty = cart[product.id] || 0;
               return (
-                <article key={product.id} style={styles.card}>
-                  <div style={styles.thumbBox}>
-                    <span style={styles.etaBadge}>⚡ 15 MINS</span>
-                    <span style={styles.thumbEmoji}>
-                      {PRODUCT_ICONS[product.id] || '🛍️'}
-                    </span>
+                <article
+                  key={product.id}
+                  className="flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-2xs transition hover:border-emerald-500/50"
+                >
+                  <div>
+                    <div className="relative mb-3 flex h-28 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-50/70 to-amber-50/70 text-5xl">
+                      <span className="absolute left-2 top-2 rounded bg-white/90 px-1.5 py-0.5 text-[10px] font-extrabold text-emerald-800 shadow-2xs">
+                        ⚡ 15 MINS
+                      </span>
+                      {product.emoji}
+                    </div>
+                    <p className="text-[11px] font-semibold text-emerald-700">
+                      {product.category}
+                    </p>
+                    <h3 className="mt-0.5 line-clamp-2 text-sm font-bold text-slate-900">
+                      {product.name}
+                    </h3>
+                    <p className="mt-0.5 text-xs text-slate-500">{product.unit}</p>
                   </div>
-                  <div style={styles.catTag}>{product.category}</div>
-                  <h3 style={styles.cardTitle}>{product.name}</h3>
-                  <div style={styles.muted}>{product.unit}</div>
-                  <div style={styles.cardFooter}>
-                    <strong style={styles.price}>₹{product.price}</strong>
-                    {inCart ? (
-                      <div style={styles.qtyRowGreen}>
+
+                  <div className="mt-4 flex items-center justify-between gap-2">
+                    <span className="text-sm font-extrabold text-slate-900">
+                      ₹{product.price}
+                    </span>
+
+                    {qty === 0 ? (
+                      <button
+                        type="button"
+                        onClick={() => addItem(product.id)}
+                        className="rounded-lg border border-emerald-600 bg-emerald-50 px-4 py-1.5 text-xs font-extrabold text-emerald-700 hover:bg-emerald-600 hover:text-white transition"
+                      >
+                        ADD
+                      </button>
+                    ) : (
+                      <div className="flex items-center rounded-lg bg-emerald-600 text-white">
                         <button
                           type="button"
-                          style={styles.qtyBtnGreen}
-                          onClick={() => updateQty(product.id, -1)}
+                          onClick={() => decItem(product.id)}
+                          className="px-2.5 py-1 text-xs font-extrabold hover:bg-emerald-700 rounded-l-lg"
                         >
                           −
                         </button>
-                        <span style={styles.qtyCount}>{inCart.qty}</span>
+                        <span className="min-w-5 text-center text-xs font-extrabold">
+                          {qty}
+                        </span>
                         <button
                           type="button"
-                          style={styles.qtyBtnGreen}
-                          onClick={() => updateQty(product.id, 1)}
+                          onClick={() => addItem(product.id)}
+                          className="px-2.5 py-1 text-xs font-extrabold hover:bg-emerald-700 rounded-r-lg"
                         >
                           +
                         </button>
                       </div>
-                    ) : (
-                      <button
-                        type="button"
-                        style={styles.addBtn}
-                        onClick={() => addToCart(product)}
-                      >
-                        ADD
-                      </button>
                     )}
                   </div>
                 </article>
               );
             })}
-          </section>
+          </div>
+        </section>
 
-          <aside id="checkout-panel" style={styles.checkout}>
-            <div style={styles.checkoutHead}>
-              <h2 style={styles.h2}>Checkout</h2>
-              <span style={styles.badgeCount}>{totalItems} item(s)</span>
+        {/* Right Panel: Blinkit-style Cart (NO Razorpay / COD radios) */}
+        <aside id="checkout-panel" className="lg:col-span-4">
+          <div className="sticky top-32 overflow-hidden rounded-2xl border border-emerald-900/10 bg-white shadow-sm">
+            <div className="flex items-center justify-between border-b border-slate-100 bg-gradient-to-r from-emerald-50 to-amber-50/70 px-4 py-3.5">
+              <div className="flex items-center gap-2">
+                <span className="text-lg">🛒</span>
+                <h2 className="text-base font-extrabold text-slate-900">Cart</h2>
+                <span className="rounded-full bg-emerald-700 px-2 py-0.5 text-xs font-bold text-white">
+                  {itemCount} {itemCount === 1 ? "item" : "items"}
+                </span>
+              </div>
+              <span className="rounded-md bg-amber-300 px-2 py-0.5 text-[11px] font-black text-slate-900">
+                ⚡ 15 MINS
+              </span>
             </div>
 
-            {lastOrder && (
-              <div style={styles.successBox}>
-                Order <strong>{lastOrder.id}</strong> prepared for WhatsApp (₹
-                {lastOrder.total}). If WhatsApp did not open, send your cart
-                details to +{WHATSAPP_NUMBER}.
-              </div>
-            )}
-
-            {cart.length === 0 ? (
-              <p style={styles.emptyBox}>Your basket is currently empty.</p>
-            ) : (
-              <div style={styles.cartList}>
-                {cart.map((item) => (
-                  <div key={item.id} style={styles.cartRow}>
-                    <div>
-                      <div style={styles.cartName}>{item.name}</div>
-                      <div style={styles.muted}>
-                        ₹{item.price} each • ₹{item.price * item.qty}
-                      </div>
-                    </div>
-                    <div style={styles.qtyRow}>
-                      <button
-                        type="button"
-                        style={styles.qtyBtn}
-                        onClick={() => updateQty(item.id, -1)}
-                      >
-                        −
-                      </button>
-                      <span>{item.qty}</span>
-                      <button
-                        type="button"
-                        style={styles.qtyBtn}
-                        onClick={() => updateQty(item.id, 1)}
-                      >
-                        +
-                      </button>
-                      <button
-                        type="button"
-                        style={styles.removeBtn}
-                        onClick={() => removeItem(item.id)}
-                      >
-                        Remove
-                      </button>
-                    </div>
-                  </div>
-                ))}
-
-                {amountForFreeDelivery > 0 && (
-                  <div style={styles.hint}>
-                    Add ₹{amountForFreeDelivery} more for free delivery.
-                  </div>
-                )}
-
-                <div style={styles.summary}>
-                  <div style={styles.summaryRow}>
-                    <span>Subtotal</span>
-                    <span>₹{subtotal}</span>
-                  </div>
-                  <div style={styles.summaryRow}>
-                    <span>Delivery</span>
-                    <span>{deliveryFee === 0 ? 'FREE' : `₹${deliveryFee}`}</span>
-                  </div>
-                  <div style={styles.summaryTotal}>
-                    <span>Total</span>
-                    <span>₹{grandTotal}</span>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            <form onSubmit={handlePlaceOrder} style={styles.form}>
-              <input
-                type="text"
-                value={customerName}
-                onChange={(e) => setCustomerName(e.target.value)}
-                placeholder="Customer name"
-                style={styles.input}
-              />
-              <input
-                type="tel"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                placeholder="Mobile number (10 digits)"
-                style={styles.input}
-              />
-              <textarea
-                value={address}
-                onChange={(e) => setAddress(e.target.value)}
-                placeholder="House / street / landmark in Alugunoor or nearby"
-                rows={3}
-                style={styles.input}
-              />
-
-              <div style={styles.paymentCol}>
-                <label
-                  style={{
-                    ...styles.payCard,
-                    ...(paymentMode === 'RAZORPAY' ? styles.payCardActive : null),
-                  }}
-                >
-                  <input
-                    type="radio"
-                    name="payment"
-                    checked={paymentMode === 'RAZORPAY'}
-                    onChange={() => setPaymentMode('RAZORPAY')}
-                  />
-                  <span>Razorpay (Online)</span>
-                </label>
-                <label
-                  style={{
-                    ...styles.payCard,
-                    ...(paymentMode === 'COD' ? styles.payCardActive : null),
-                  }}
-                >
-                  <input
-                    type="radio"
-                    name="payment"
-                    checked={paymentMode === 'COD'}
-                    onChange={() => setPaymentMode('COD')}
-                  />
-                  <span>Cash on Delivery</span>
-                </label>
-              </div>
-
-              {errorMsg && <div style={styles.errorBox}>{errorMsg}</div>}
-
-              <button
-                type="submit"
-                disabled={submitting}
-                style={styles.submitBtn}
-              >
-                {submitting
-                  ? 'Processing...'
-                  : paymentMode === 'COD'
-                    ? `Place COD Order • ₹${grandTotal}`
-                    : `Pay with Razorpay • ₹${grandTotal}`}
-              </button>
-            </form>
-          </aside>
-        </main>
-      </div>
-
-      {totalItems > 0 && (
-        <a href="#checkout-panel" style={styles.floatingBar}>
-          <span>
-            {totalItems} item(s) • ₹{grandTotal}
-          </span>
-          <span>View Cart →</span>
-        </a>
-      )}
-    </div>
-  );
-}
-
-const styles = {
-  page: {
-    minHeight: '100vh',
-    backgroundColor: '#F4F6FB',
-    color: '#1F1F1F',
-    fontFamily: 'Inter, system-ui, -apple-system, sans-serif',
-    paddingBottom: '84px',
-  },
-  topBar: {
-    position: 'sticky',
-    top: 0,
-    zIndex: 20,
-    backgroundColor: '#F8CB46',
-    borderBottom: '1px solid #E5B82C',
-    boxShadow: '0 2px 10px rgba(0,0,0,0.06)',
-  },
-  topBarInner: {
-    maxWidth: '1200px',
-    margin: '0 auto',
-    padding: '12px 16px 8px',
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    gap: '12px',
-    flexWrap: 'wrap',
-  },
-  brandGroup: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '10px',
-  },
-  brandBadge: {
-    backgroundColor: '#0C831F',
-    color: '#FFFFFF',
-    fontWeight: 800,
-    fontSize: '0.9rem',
-    padding: '8px 10px',
-    borderRadius: '10px',
-  },
-  title: { margin: 0, fontSize: '1.35rem', fontWeight: 800, letterSpacing: '-0.02em' },
-  subtitle: { margin: '2px 0 0', color: '#262626', fontSize: '0.82rem', fontWeight: 500 },
-  freePill: {
-    backgroundColor: 'rgba(255,255,255,0.85)',
-    padding: '2px 8px',
-    borderRadius: '999px',
-    fontWeight: 700,
-  },
-  ordersBtn: {
-    padding: '8px 14px',
-    borderRadius: '10px',
-    border: '1px solid rgba(0,0,0,0.12)',
-    background: '#FFFFFF',
-    color: '#1F1F1F',
-    fontWeight: 700,
-    fontSize: '0.85rem',
-    cursor: 'pointer',
-  },
-  searchWrap: {
-    maxWidth: '1200px',
-    margin: '0 auto',
-    padding: '0 16px 10px',
-  },
-  search: {
-    width: '100%',
-    padding: '11px 14px',
-    borderRadius: '12px',
-    border: '1px solid rgba(0,0,0,0.12)',
-    backgroundColor: '#FFFFFF',
-    fontSize: '0.92rem',
-    boxSizing: 'border-box',
-    outline: 'none',
-  },
-  catStrip: {
-    backgroundColor: '#FFFFFF',
-    borderTop: '1px solid #E8EBF0',
-  },
-  cats: {
-    maxWidth: '1200px',
-    margin: '0 auto',
-    padding: '10px 16px',
-    display: 'flex',
-    gap: '8px',
-    overflowX: 'auto',
-  },
-  catBtn: {
-    flexShrink: 0,
-    display: 'inline-flex',
-    alignItems: 'center',
-    gap: '6px',
-    padding: '7px 13px',
-    borderRadius: '999px',
-    border: '1px solid #E2E8F0',
-    background: '#F4F6FB',
-    color: '#1F1F1F',
-    cursor: 'pointer',
-    fontSize: '0.83rem',
-    fontWeight: 600,
-  },
-  catBtnActive: {
-    background: '#0C831F',
-    color: '#FFFFFF',
-    borderColor: '#0C831F',
-  },
-  container: {
-    maxWidth: '1200px',
-    margin: '0 auto',
-    padding: '18px 16px',
-  },
-  panel: {
-    background: '#FFFFFF',
-    border: '1px solid #E8EBF0',
-    borderRadius: '16px',
-    padding: '16px',
-    marginBottom: '18px',
-  },
-  panelHeader: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: '10px',
-  },
-  closeBtn: {
-    border: '1px solid #E2E8F0',
-    background: '#F8FAFC',
-    borderRadius: '8px',
-    padding: '5px 10px',
-    cursor: 'pointer',
-    fontWeight: 600,
-  },
-  orderCard: {
-    padding: '10px 0',
-    borderTop: '1px solid #F1F5F9',
-    fontSize: '0.9rem',
-  },
-  statusTag: {
-    color: '#0C831F',
-    fontWeight: 600,
-  },
-  layout: {
-    display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fit, minmax(310px, 1fr))',
-    gap: '18px',
-    alignItems: 'start',
-  },
-  grid: {
-    gridColumn: 'span 2',
-    display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fill, minmax(185px, 1fr))',
-    gap: '14px',
-  },
-  card: {
-    background: '#FFFFFF',
-    border: '1px solid #E8EBF0',
-    borderRadius: '16px',
-    padding: '12px',
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '5px',
-    boxShadow: '0 1px 3px rgba(0,0,0,0.03)',
-  },
-  thumbBox: {
-    position: 'relative',
-    height: '92px',
-    borderRadius: '12px',
-    backgroundColor: '#F4F6FB',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: '4px',
-  },
-  etaBadge: {
-    position: 'absolute',
-    top: '7px',
-    left: '7px',
-    backgroundColor: '#EEF8F0',
-    color: '#0C831F',
-    fontSize: '0.68rem',
-    fontWeight: 800,
-    padding: '2px 6px',
-    borderRadius: '6px',
-  },
-  thumbEmoji: { fontSize: '2.1rem' },
-  catTag: { fontSize: '0.72rem', color: '#64748B', fontWeight: 600 },
-  cardTitle: { margin: 0, fontSize: '0.92rem', fontWeight: 700, lineHeight: 1.3 },
-  muted: { color: '#64748B', fontSize: '0.8rem' },
-  cardFooter: {
-    marginTop: 'auto',
-    paddingTop: '8px',
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  price: { fontSize: '0.98rem', fontWeight: 800 },
-  addBtn: {
-    padding: '6px 16px',
-    borderRadius: '9px',
-    border: '1px solid #0C831F',
-    background: '#F3FBF4',
-    color: '#0C831F',
-    cursor: 'pointer',
-    fontWeight: 800,
-    fontSize: '0.78rem',
-  },
-  qtyRowGreen: {
-    display: 'flex',
-    alignItems: 'center',
-    backgroundColor: '#0C831F',
-    color: '#FFFFFF',
-    borderRadius: '9px',
-    overflow: 'hidden',
-  },
-  qtyBtnGreen: {
-    border: 'none',
-    background: 'transparent',
-    color: '#FFFFFF',
-    padding: '5px 9px',
-    cursor: 'pointer',
-    fontWeight: 800,
-  },
-  qtyCount: { fontSize: '0.82rem', fontWeight: 800, padding: '0 4px' },
-  checkout: {
-    background: '#FFFFFF',
-    border: '1px solid #E8EBF0',
-    borderRadius: '16px',
-    padding: '16px',
-    position: 'sticky',
-    top: '148px',
-  },
-  checkoutHead: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingBottom: '10px',
-    borderBottom: '1px solid #F1F5F9',
-  },
-  badgeCount: { fontSize: '0.8rem', fontWeight: 700, color: '#64748B' },
-  h2: { margin: 0, fontSize: '1.1rem', fontWeight: 800 },
-  emptyBox: {
-    background: '#F4F6FB',
-    color: '#64748B',
-    fontSize: '0.86rem',
-    textAlign: 'center',
-    padding: '14px',
-    borderRadius: '12px',
-    marginTop: '12px',
-  },
-  cartList: { marginTop: '12px', display: 'flex', flexDirection: 'column', gap: '10px' },
-  cartRow: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    gap: '8px',
-    borderBottom: '1px solid #F1F5F9',
-    paddingBottom: '8px',
-  },
-  cartName: { fontSize: '0.88rem', fontWeight: 700 },
-  qtyRow: { display: 'flex', alignItems: 'center', gap: '6px' },
-  qtyBtn: {
-    width: '26px',
-    height: '26px',
-    borderRadius: '7px',
-    border: '1px solid #CBD5E1',
-    background: '#F8FAFC',
-    cursor: 'pointer',
-    fontWeight: 700,
-  },
-  removeBtn: {
-    border: 'none',
-    background: 'transparent',
-    color: '#DC2626',
-    cursor: 'pointer',
-    fontSize: '0.78rem',
-    fontWeight: 600,
-  },
-  hint: {
-    fontSize: '0.82rem',
-    color: '#92400E',
-    background: '#FEF3C7',
-    padding: '8px 10px',
-    borderRadius: '10px',
-    fontWeight: 600,
-  },
-  summary: { display: 'flex', flexDirection: 'column', gap: '5px', fontSize: '0.9rem' },
-  summaryRow: { display: 'flex', justifyContent: 'space-between', color: '#475569' },
-  summaryTotal: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    fontWeight: 800,
-    fontSize: '1rem',
-    paddingTop: '6px',
-    borderTop: '1px solid #F1F5F9',
-  },
-  form: { marginTop: '14px', display: 'flex', flexDirection: 'column', gap: '10px' },
-  input: {
-    width: '100%',
-    padding: '10px 12px',
-    borderRadius: '10px',
-    border: '1px solid #CBD5E1',
-    boxSizing: 'border-box',
-    fontFamily: 'inherit',
-    fontSize: '0.9rem',
-  },
-  paymentCol: { display: 'flex', flexDirection: 'column', gap: '8px' },
-  payCard: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '8px',
-    padding: '10px 12px',
-    borderRadius: '10px',
-    border: '1px solid #E2E8F0',
-    fontSize: '0.88rem',
-    fontWeight: 600,
-    cursor: 'pointer',
-  },
-  payCardActive: {
-    borderColor: '#0C831F',
-    backgroundColor: '#F3FBF4',
-  },
-  errorBox: {
-    background: '#FEE2E2',
-    color: '#991B1B',
-    padding: '9px 11px',
-    borderRadius: '10px',
-    fontSize: '0.85rem',
-    fontWeight: 600,
-  },
-  successBox: {
-    background: '#DCFCE7',
-    color: '#166534',
-    padding: '10px 12px',
-    borderRadius: '10px',
-    fontSize: '0.85rem',
-    marginTop: '10px',
-    fontWeight: 600,
-  },
-  submitBtn: {
-    padding: '12px',
-    borderRadius: '12px',
-    border: 'none',
-    background: '#0C831F',
-    color: '#FFFFFF',
-    fontWeight: 800,
-    fontSize: '0.92rem',
-    cursor: 'pointer',
-  },
-  floatingBar: {
-    position: 'fixed',
-    bottom: '14px',
-    left: '14px',
-    right: '14px',
-    zIndex: 30,
-    backgroundColor: '#0C831F',
-    color: '#FFFFFF',
-    padding: '13px 16px',
-    borderRadius: '14px',
-    textDecoration: 'none',
-    fontWeight: 800,
-    fontSize: '0.92rem',
-    display: 'flex',
-    justifyContent: 'space-between',
-    boxShadow: '0 8px 20px rgba(12, 131, 31, 0.35)',
-  },
-};
+            {/* Free Delivery Meter */}
+            <div className="border-b border-slate-100 bg-emerald-50/50 px-4 py-2.5">
+              <p className="text-xs font-semibold text-emerald-900">
+                {subtotal > 0 && remainingForFree === 0
+                  ? "🎉 Unlocked FREE delivery in
