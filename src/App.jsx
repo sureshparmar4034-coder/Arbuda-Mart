@@ -21,17 +21,388 @@ const CATEGORIES = [
 ];
 
 const PRODUCTS = [
-  { id: "sona-masoori-5kg", name: "Sona Masoori Rice (5 kg)", unit: "5 kg bag", price: 295, category: "Grains & Staples", emoji: "🍚" },
-  { id: "chakki-atta-10kg", name: "Whole Wheat Chakki Atta (10 kg)", unit: "10 kg bag", price: 430, category: "Grains & Staples", emoji: "🌾" },
-  { id: "toor-dal-1kg", name: "Toor Dal Unpolished (1 kg)", unit: "1 kg pack", price: 165, category: "Pulses & Lentils", emoji: "🫘" },
-  { id: "moong-dal-1kg", name: "Moong Dal Split (1 kg)", unit: "1 kg pack", price: 148, category: "Pulses & Lentils", emoji: "🫛" },
-  { id: "groundnut-oil-1l", name: "Groundnut Cooking Oil (1 L)", unit: "1 L pouch", price: 195, category: "Oils & Ghee", emoji: "🛢️" },
-  { id: "desi-ghee-500ml", name: "Desi Cow Ghee (500 ml)", unit: "500 ml jar", price: 360, category: "Oils & Ghee", emoji: "🫙" },
-  { id: "haldi-200g", name: "Haldi Powder (200 g)", unit: "200 g pack", price: 68, category: "Spices & Masala", emoji: "🟡" },
-  { id: "chilli-500g", name: "Red Chilli Powder (500 g)", unit: "500 g pack", price: 175, category: "Spices & Masala", emoji: "🌶️" },
-  { id: "jaggery-1kg", name: "Jaggery / Gud (1 kg)", unit: "1 kg block", price: 72, category: "Daily Essentials", emoji: "🧱" },
-  { id: "tea-dust-500g", name: "Tea Dust Premium (500 g)", unit: "500 g pack", price: 185, category: "Daily Essentials", emoji: "🍵" },
+  { id: "sona-masoori-5kg", name: "Sona Masoori Rice (5 kg)", unit: "5 kg bag", price: 295, mrp: 330, category: "Grains & Staples", emoji: "🍚" },
+  { id: "chakki-atta-10kg", name: "Whole Wheat Chakki Atta (10 kg)", unit: "10 kg bag", price: 430, mrp: 475, category: "Grains & Staples", emoji: "🌾" },
+  { id: "toor-dal-1kg", name: "Toor Dal Unpolished (1 kg)", unit: "1 kg pack", price: 165, mrp: 185, category: "Pulses & Lentils", emoji: "🫘" },
+  { id: "moong-dal-1kg", name: "Moong Dal Split (1 kg)", unit: "1 kg pack", price: 148, mrp: 165, category: "Pulses & Lentils", emoji: "🫛" },
+  { id: "groundnut-oil-1l", name: "Groundnut Cooking Oil (1 L)", unit: "1 L pouch", price: 195, mrp: 220, category: "Oils & Ghee", emoji: "🛢️" },
+  { id: "desi-ghee-500ml", name: "Desi Cow Ghee (500 ml)", unit: "500 ml jar", price: 360, mrp: 399, category: "Oils & Ghee", emoji: "🫙" },
+  { id: "haldi-200g", name: "Haldi Powder (200 g)", unit: "200 g pack", price: 68, mrp: 78, category: "Spices & Masala", emoji: "🟡" },
+  { id: "chilli-500g", name: "Red Chilli Powder (500 g)", unit: "500 g pack", price: 175, mrp: 198, category: "Spices & Masala", emoji: "🌶️" },
+  { id: "jaggery-1kg", name: "Jaggery / Gud (1 kg)", unit: "1 kg block", price: 72, mrp: 85, category: "Daily Essentials", emoji: "🧱" },
+  { id: "tea-dust-500g", name: "Tea Dust Premium (500 g)", unit: "500 g pack", price: 185, mrp: 210, category: "Daily Essentials", emoji: "🍵" },
 ];
+
+const BLINKIT_CSS = `
+  .am-shell {
+    min-height: 100vh;
+    background: #f4f6f8;
+    color: #0f172a;
+    font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    padding-bottom: 96px;
+  }
+  .am-header {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .am-container {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 0 16px;
+  }
+  .am-topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 0;
+  }
+  .am-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .am-logo {
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    background: #f8cb46;
+    color: #0f172a;
+    font-weight: 900;
+    font-size: 16px;
+    display: grid;
+    place-items: center;
+    box-shadow: 0 4px 12px rgba(248, 203, 70, 0.35);
+  }
+  .am-title-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .am-title {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .am-eta {
+    background: #dcfce7;
+    color: #166534;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 999px;
+  }
+  .am-sub {
+    margin: 2px 0 0;
+    font-size: 12px;
+    color: #64748b;
+  }
+  .am-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .am-btn-ghost {
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    color: #0f172a;
+    border-radius: 12px;
+    padding: 9px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+  }
+  .am-btn-green {
+    border: none;
+    background: #0c831f;
+    color: #fff;
+    border-radius: 12px;
+    padding: 9px 15px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+  }
+  .am-btn-green:hover { background: #096b19; }
+  .am-nav-band {
+    border-top: 1px solid #f1f5f9;
+    background: #fff;
+    padding: 10px 0;
+  }
+  .am-search {
+    width: 100%;
+    box-sizing: border-box;
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    border-radius: 12px;
+    padding: 11px 14px;
+    font-size: 14px;
+    outline: none;
+  }
+  .am-search:focus {
+    border-color: #0c831f;
+    background: #fff;
+  }
+  .am-cats {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-top: 10px;
+    padding-bottom: 2px;
+  }
+  .am-cat {
+    flex: 0 0 auto;
+    border: 1px solid #e2e8f0;
+    background: #f1f5f9;
+    color: #334155;
+    border-radius: 999px;
+    padding: 7px 14px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .am-cat.active {
+    background: #0c831f;
+    border-color: #0c831f;
+    color: #fff;
+  }
+  .am-hero {
+    margin-top: 16px;
+    border-radius: 20px;
+    background: linear-gradient(120deg, #0c831f 0%, #15803d 55%, #f8cb46 165%);
+    color: #fff;
+    padding: 20px 22px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    box-shadow: 0 10px 24px rgba(12, 131, 31, 0.16);
+  }
+  .am-hero h2 { margin: 0; font-size: 20px; font-weight: 800; }
+  .am-hero p { margin: 4px 0 0; font-size: 13px; opacity: 0.94; }
+  .am-hero-pill {
+    background: #f8cb46;
+    color: #0f172a;
+    font-weight: 900;
+    font-size: 12px;
+    padding: 8px 14px;
+    border-radius: 12px;
+  }
+  .am-main {
+    display: grid;
+    grid-template-columns: minmax(0, 1.85fr) minmax(300px, 1fr);
+    gap: 22px;
+    margin-top: 20px;
+    align-items: start;
+  }
+  @media (max-width: 960px) {
+    .am-main { grid-template-columns: 1fr; }
+  }
+  .am-section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .am-section-head h2 { margin: 0; font-size: 17px; font-weight: 800; }
+  .am-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+  @media (max-width: 700px) {
+    .am-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  }
+  .am-card {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 18px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .am-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px rgba(15, 23, 42, 0.06);
+  }
+  .am-thumb {
+    position: relative;
+    height: 112px;
+    border-radius: 14px;
+    background: linear-gradient(145deg, #f0fdf4, #fefce8);
+    display: grid;
+    place-items: center;
+    font-size: 48px;
+    margin-bottom: 10px;
+  }
+  .am-badge {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    background: rgba(255, 255, 255, 0.94);
+    color: #166534;
+    font-size: 10px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 6px;
+    border: 1px solid #dcfce7;
+  }
+  .am-cat-label { font-size: 11px; font-weight: 700; color: #0c831f; }
+  .am-prod-name { margin: 3px 0 2px; font-size: 14px; font-weight: 700; line-height: 1.3; }
+  .am-unit { font-size: 12px; color: #64748b; }
+  .am-price-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .am-price { font-size: 14px; font-weight: 800; }
+  .am-mrp { font-size: 11px; color: #94a3b8; text-decoration: line-through; margin-left: 5px; }
+  .am-add-btn {
+    border: 1px solid #0c831f;
+    background: #f0fdf4;
+    color: #0c831f;
+    border-radius: 10px;
+    padding: 6px 15px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .am-add-btn:hover { background: #0c831f; color: #fff; }
+  .am-stepper {
+    display: inline-flex;
+    align-items: center;
+    background: #0c831f;
+    color: #fff;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .am-stepper button {
+    border: none;
+    background: transparent;
+    color: #fff;
+    font-weight: 800;
+    padding: 6px 10px;
+    cursor: pointer;
+  }
+  .am-stepper span { font-size: 12px; font-weight: 800; min-width: 18px; text-align: center; }
+  .am-cart {
+    position: sticky;
+    top: 128px;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 10px 26px rgba(15, 23, 42, 0.06);
+  }
+  .am-cart-head {
+    background: linear-gradient(90deg, #f0fdf4, #fefce8);
+    padding: 14px 16px;
+    border-bottom: 1px solid #e2e8f0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .am-cart-head h2 { margin: 0; font-size: 16px; font-weight: 800; }
+  .am-meter {
+    background: #f0fdf4;
+    padding: 10px 16px;
+    border-bottom: 1px solid #e2e8f0;
+    font-size: 12px;
+    font-weight: 700;
+    color: #14532d;
+  }
+  .am-bar {
+    height: 6px;
+    background: #dcfce7;
+    border-radius: 999px;
+    margin-top: 6px;
+    overflow: hidden;
+  }
+  .am-bar > div {
+    height: 100%;
+    background: #0c831f;
+    border-radius: 999px;
+    transition: width 0.25s ease;
+  }
+  .am-cart-items {
+    max-height: 280px;
+    overflow-y: auto;
+    padding: 0 16px;
+  }
+  .am-cart-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 0;
+    border-bottom: 1px solid #f1f5f9;
+  }
+  .am-cart-empty { text-align: center; padding: 36px 12px; color: #64748b; font-size: 13px; }
+  .am-form { padding: 14px 16px 18px; border-top: 1px solid #e2e8f0; display: grid; gap: 10px; }
+  .am-bill { background: #f8fafc; border-radius: 12px; padding: 12px; font-size: 12px; display: grid; gap: 6px; }
+  .am-bill-line { display: flex; justify-content: space-between; color: #475569; }
+  .am-bill-total { display: flex; justify-content: space-between; font-size: 15px; font-weight: 900; color: #0f172a; border-top: 1px solid #e2e8f0; padding-top: 8px; }
+  .am-input {
+    width: 100%;
+    box-sizing: border-box;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-size: 13px;
+    font-family: inherit;
+  }
+  .am-submit {
+    width: 100%;
+    border: none;
+    background: #0c831f;
+    color: #fff;
+    border-radius: 12px;
+    padding: 13px 16px;
+    font-size: 14px;
+    font-weight: 800;
+    display: flex;
+    justify-content: space-between;
+    cursor: pointer;
+  }
+  .am-mobile-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 40;
+    background: rgba(255, 255, 255, 0.96);
+    border-top: 1px solid #e2e8f0;
+    padding: 10px 14px;
+    display: none;
+  }
+  @media (max-width: 960px) {
+    .am-mobile-bar { display: block; }
+  }
+  .am-mobile-cta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #0c831f;
+    color: #fff;
+    text-decoration: none;
+    padding: 13px 16px;
+    border-radius: 14px;
+    font-size: 13px;
+    font-weight: 800;
+  }
+`;
 
 export default function App() {
   const [search, setSearch] = useState("");
@@ -56,9 +427,7 @@ export default function App() {
         .select("*")
         .order("created_at", { ascending: false })
         .limit(25);
-      if (!error && active && Array.isArray(data)) {
-        setOrders(data);
-      }
+      if (!error && active && Array.isArray(data)) setOrders(data);
     }
     loadOrders();
     return () => {
@@ -78,12 +447,14 @@ export default function App() {
     });
   }, [search, activeCategory]);
 
-  const cartItems = useMemo(() => {
-    return PRODUCTS.filter((p) => (cart[p.id] || 0) > 0).map((p) => ({
-      ...p,
-      qty: cart[p.id],
-    }));
-  }, [cart]);
+  const cartItems = useMemo(
+    () =>
+      PRODUCTS.filter((p) => (cart[p.id] || 0) > 0).map((p) => ({
+        ...p,
+        qty: cart[p.id],
+      })),
+    [cart]
+  );
 
   const { itemCount, subtotal, deliveryFee, total, remainingForFree, progressPct } =
     useMemo(() => {
@@ -144,7 +515,6 @@ export default function App() {
 
     try {
       let savedOrder = { ...payload, id: `ORD-${Date.now().toString().slice(-6)}` };
-
       if (supabase) {
         const { data, error } = await supabase
           .from("orders")
@@ -154,7 +524,6 @@ export default function App() {
         if (error) throw error;
         if (data) savedOrder = data;
       }
-
       setOrders((prev) => [savedOrder, ...prev]);
       setLastOrder(savedOrder);
       setCart({});
@@ -169,268 +538,218 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-[#f4f6f8] text-slate-900 pb-24 lg:pb-10">
-      <header className="sticky top-0 z-30 border-b border-emerald-900/10 bg-white/95 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3">
-          <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-amber-300 font-black text-slate-900 shadow-xs">
-              AM
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-lg font-extrabold tracking-tight text-slate-900">
-                  Arbuda-Mart
-                </h1>
-                <span className="rounded-md bg-emerald-100 px-2 py-0.5 text-[11px] font-bold text-emerald-800">
-                  15 MINS
-                </span>
-              </div>
-              <p className="text-xs text-slate-500">
-                Alugunoor, Karimnagar • Free delivery above ₹{FREE_DELIVERY_THRESHOLD}
-              </p>
-            </div>
-          </div>
+    <div className="am-shell">
+      <style>{BLINKIT_CSS}</style>
 
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setShowOrders((v) => !v)}
-              className="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-800 hover:bg-slate-50"
-            >
-              Orders ({orders.length})
-            </button>
-            <a
-              href="#checkout-panel"
-              className="rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-emerald-700"
-            >
-              Cart ({itemCount})
-            </a>
+      <header className="am-header">
+        <div className="am-container">
+          <div className="am-topbar">
+            <div className="am-brand">
+              <div className="am-logo">AM</div>
+              <div>
+                <div className="am-title-row">
+                  <h1 className="am-title">Arbuda-Mart</h1>
+                  <span className="am-eta">15 MINS</span>
+                </div>
+                <p className="am-sub">
+                  Alugunoor, Karimnagar • Free delivery above ₹{FREE_DELIVERY_THRESHOLD}
+                </p>
+              </div>
+            </div>
+
+            <div className="am-actions">
+              <button
+                type="button"
+                onClick={() => setShowOrders((v) => !v)}
+                className="am-btn-ghost"
+              >
+                Orders ({orders.length})
+              </button>
+              <a href="#checkout-panel" className="am-btn-green">
+                Cart ({itemCount})
+              </a>
+            </div>
           </div>
         </div>
 
-        <div className="border-t border-slate-100 bg-white">
-          <div className="mx-auto max-w-7xl px-4 py-2.5 space-y-2.5">
+        <div className="am-nav-band">
+          <div className="am-container">
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search rice, dal, oil, masala..."
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 px-4 text-sm focus:border-emerald-600 focus:bg-white focus:outline-none"
+              className="am-search"
             />
-
-            <div className="flex gap-2 overflow-x-auto pb-1">
-              {CATEGORIES.map((cat) => {
-                const active = activeCategory === cat.id;
-                return (
-                  <button
-                    key={cat.id}
-                    type="button"
-                    onClick={() => setActiveCategory(cat.id)}
-                    className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
-                      active
-                        ? "bg-emerald-700 text-white shadow-xs"
-                        : "bg-slate-100 text-slate-700 hover:bg-slate-200/70"
-                    }`}
-                  >
-                    {cat.emoji} {cat.label}
-                  </button>
-                );
-              })}
+            <div className="am-cats">
+              {CATEGORIES.map((cat) => (
+                <button
+                  key={cat.id}
+                  type="button"
+                  onClick={() => setActiveCategory(cat.id)}
+                  className={`am-cat ${activeCategory === cat.id ? "active" : ""}`}
+                >
+                  {cat.emoji} {cat.label}
+                </button>
+              ))}
             </div>
           </div>
         </div>
       </header>
 
-      {showOrders && (
-        <div className="mx-auto max-w-7xl px-4 pt-4">
-          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-            <div className="flex items-center justify-between mb-3">
-              <h2 className="text-sm font-extrabold">Recent Orders ({orders.length})</h2>
+      <div className="am-container">
+        <section className="am-hero">
+          <div>
+            <h2>Daily Kirana, Delivered Fast</h2>
+            <p>Fresh staples, pulses, oils, and spices from your neighborhood store.</p>
+          </div>
+          <div className="am-hero-pill">FREE DELIVERY ₹{FREE_DELIVERY_THRESHOLD}+</div>
+        </section>
+
+        {showOrders && (
+          <section
+            style={{
+              marginTop: 16,
+              background: "#fff",
+              border: "1px solid #e2e8f0",
+              borderRadius: 18,
+              padding: 16,
+            }}
+          >
+            <div className="am-section-head">
+              <h2>Recent Orders ({orders.length})</h2>
               <button
                 type="button"
                 onClick={() => setShowOrders(false)}
-                className="text-xs font-semibold text-emerald-700"
+                className="am-btn-ghost"
               >
                 Close
               </button>
             </div>
             {orders.length === 0 ? (
-              <p className="text-xs text-slate-500">No orders placed yet.</p>
+              <p className="am-sub">No orders placed yet.</p>
             ) : (
-              <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="am-grid">
                 {orders.map((o, idx) => (
                   <div
                     key={o.id || idx}
-                    className="rounded-xl border border-slate-100 bg-slate-50 p-3 text-xs"
+                    style={{
+                      background: "#f8fafc",
+                      border: "1px solid #e2e8f0",
+                      borderRadius: 12,
+                      padding: 12,
+                      fontSize: 12,
+                    }}
                   >
-                    <div className="flex justify-between font-bold text-slate-900">
+                    <div style={{ display: "flex", justifyContent: "space-between", fontWeight: 800 }}>
                       <span>{o.customer_name || "Customer"}</span>
                       <span>₹{o.total}</span>
                     </div>
-                    <p className="mt-1 text-slate-500 truncate">{o.address}</p>
-                    <p className="mt-1 text-[11px] font-semibold text-emerald-700">
-                      {Array.isArray(o.items)
-                        ? o.items.reduce((s, i) => s + (i.qty || 1), 0)
-                        : 0}{" "}
-                      items • {o.status || "CONFIRMED"}
-                    </p>
+                    <div className="am-sub">{o.address}</div>
                   </div>
                 ))}
               </div>
             )}
-          </div>
-        </div>
-      )}
+          </section>
+        )}
 
-      <main className="mx-auto grid max-w-7xl grid-cols-1 gap-6 px-4 pt-5 lg:grid-cols-12">
-        <section className="lg:col-span-8">
-          <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-base font-extrabold text-slate-900">
-              {activeCategory === "all" ? "Everyday Kirana" : activeCategory}
-            </h2>
-            <span className="text-xs font-medium text-slate-500">
-              {filteredProducts.length} items
-            </span>
-          </div>
+        <main className="am-main">
+          <section>
+            <div className="am-section-head">
+              <h2>{activeCategory === "all" ? "Everyday Kirana" : activeCategory}</h2>
+              <span className="am-sub">{filteredProducts.length} items</span>
+            </div>
 
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-            {filteredProducts.map((product) => {
-              const qty = cart[product.id] || 0;
-              return (
-                <article
-                  key={product.id}
-                  className="flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-2xs transition hover:border-emerald-500/50"
-                >
-                  <div>
-                    <div className="relative mb-3 flex h-28 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-50/70 to-amber-50/70 text-5xl">
-                      <span className="absolute left-2 top-2 rounded bg-white/90 px-1.5 py-0.5 text-[10px] font-extrabold text-emerald-800 shadow-2xs">
-                        15 MINS
-                      </span>
-                      {product.emoji}
+            <div className="am-grid">
+              {filteredProducts.map((product) => {
+                const qty = cart[product.id] || 0;
+                return (
+                  <article key={product.id} className="am-card">
+                    <div>
+                      <div className="am-thumb">
+                        <span className="am-badge">15 MINS</span>
+                        {product.emoji}
+                      </div>
+                      <div className="am-cat-label">{product.category}</div>
+                      <h3 className="am-prod-name">{product.name}</h3>
+                      <div className="am-unit">{product.unit}</div>
                     </div>
-                    <p className="text-[11px] font-semibold text-emerald-700">
-                      {product.category}
-                    </p>
-                    <h3 className="mt-0.5 line-clamp-2 text-sm font-bold text-slate-900">
-                      {product.name}
-                    </h3>
-                    <p className="mt-0.5 text-xs text-slate-500">{product.unit}</p>
-                  </div>
 
-                  <div className="mt-4 flex items-center justify-between gap-2">
-                    <span className="text-sm font-extrabold text-slate-900">
-                      ₹{product.price}
-                    </span>
+                    <div className="am-price-row">
+                      <div>
+                        <span className="am-price">₹{product.price}</span>
+                        <span className="am-mrp">₹{product.mrp}</span>
+                      </div>
 
-                    {qty === 0 ? (
-                      <button
-                        type="button"
-                        onClick={() => addItem(product.id)}
-                        className="rounded-lg border border-emerald-600 bg-emerald-50 px-4 py-1.5 text-xs font-extrabold text-emerald-700 hover:bg-emerald-600 hover:text-white transition"
-                      >
-                        ADD
-                      </button>
-                    ) : (
-                      <div className="flex items-center rounded-lg bg-emerald-600 text-white">
-                        <button
-                          type="button"
-                          onClick={() => decItem(product.id)}
-                          className="rounded-l-lg px-2.5 py-1 text-xs font-extrabold hover:bg-emerald-700"
-                        >
-                          -
-                        </button>
-                        <span className="min-w-5 text-center text-xs font-extrabold">
-                          {qty}
-                        </span>
+                      {qty === 0 ? (
                         <button
                           type="button"
                           onClick={() => addItem(product.id)}
-                          className="rounded-r-lg px-2.5 py-1 text-xs font-extrabold hover:bg-emerald-700"
+                          className="am-add-btn"
                         >
-                          +
+                          ADD
                         </button>
-                      </div>
-                    )}
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-        </section>
+                      ) : (
+                        <div className="am-stepper">
+                          <button type="button" onClick={() => decItem(product.id)}>
+                            -
+                          </button>
+                          <span>{qty}</span>
+                          <button type="button" onClick={() => addItem(product.id)}>
+                            +
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </section>
 
-        <aside id="checkout-panel" className="lg:col-span-4">
-          <div className="sticky top-32 overflow-hidden rounded-2xl border border-emerald-900/10 bg-white shadow-sm">
-            <div className="flex items-center justify-between border-b border-slate-100 bg-gradient-to-r from-emerald-50 to-amber-50/70 px-4 py-3.5">
-              <div className="flex items-center gap-2">
-                <span className="text-lg">🛒</span>
-                <h2 className="text-base font-extrabold text-slate-900">Cart</h2>
-                <span className="rounded-full bg-emerald-700 px-2 py-0.5 text-xs font-bold text-white">
-                  {itemCount} {itemCount === 1 ? "item" : "items"}
-                </span>
-              </div>
-              <span className="rounded-md bg-amber-300 px-2 py-0.5 text-[11px] font-black text-slate-900">
-                15 MINS
-              </span>
+          <aside id="checkout-panel" className="am-cart">
+            <div className="am-cart-head">
+              <h2>🛒 Cart ({itemCount})</h2>
+              <span className="am-eta">15 MINS</span>
             </div>
 
-            <div className="border-b border-slate-100 bg-emerald-50/50 px-4 py-2.5">
-              <p className="text-xs font-semibold text-emerald-900">
+            <div className="am-meter">
+              <div>
                 {subtotal > 0 && remainingForFree === 0
                   ? "Unlocked FREE delivery in Alugunoor!"
                   : `Add ₹${remainingForFree} more for FREE delivery`}
-              </p>
-              <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-emerald-100">
-                <div
-                  className="h-full rounded-full bg-emerald-600 transition-all duration-300"
-                  style={{ width: `${progressPct}%` }}
-                />
+              </div>
+              <div className="am-bar">
+                <div style={{ width: `${progressPct}%` }} />
               </div>
             </div>
 
-            <div className="max-h-72 divide-y divide-slate-100 overflow-y-auto px-4">
+            <div className="am-cart-items">
               {cartItems.length === 0 ? (
-                <div className="py-10 text-center">
-                  <p className="text-sm font-bold text-slate-700">Your cart is empty</p>
-                  <p className="mt-1 text-xs text-slate-500">
-                    Tap ADD on rice, dal, oil, or masala to start.
-                  </p>
+                <div className="am-cart-empty">
+                  <div style={{ fontWeight: 700, color: "#334155" }}>Your cart is empty</div>
+                  <div style={{ marginTop: 4 }}>Tap ADD on rice, dal, oil, or masala.</div>
                 </div>
               ) : (
                 cartItems.map((item) => (
-                  <div
-                    key={item.id}
-                    className="flex items-center justify-between gap-3 py-3"
-                  >
-                    <div className="flex min-w-0 items-center gap-2.5">
-                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200/70 bg-slate-50 text-xl">
-                        {item.emoji}
-                      </div>
-                      <div className="min-w-0">
-                        <p className="truncate text-sm font-bold text-slate-900">
+                  <div key={item.id} className="am-cart-row">
+                    <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
+                      <div style={{ fontSize: 24 }}>{item.emoji}</div>
+                      <div style={{ minWidth: 0 }}>
+                        <div style={{ fontSize: 13, fontWeight: 700, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
                           {item.name}
-                        </p>
-                        <p className="text-xs text-slate-500">{item.unit}</p>
-                        <p className="text-xs font-extrabold text-slate-800">
-                          ₹{item.price * item.qty}
-                        </p>
+                        </div>
+                        <div className="am-unit">
+                          {item.unit} • ₹{item.price * item.qty}
+                        </div>
                       </div>
                     </div>
 
-                    <div className="flex items-center rounded-lg bg-emerald-600 text-white">
-                      <button
-                        type="button"
-                        onClick={() => decItem(item.id)}
-                        className="rounded-l-lg px-2.5 py-1 text-sm font-bold hover:bg-emerald-700"
-                      >
+                    <div className="am-stepper">
+                      <button type="button" onClick={() => decItem(item.id)}>
                         -
                       </button>
-                      <span className="min-w-6 text-center text-xs font-extrabold">
-                        {item.qty}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => addItem(item.id)}
-                        className="rounded-r-lg px-2.5 py-1 text-sm font-bold hover:bg-emerald-700"
-                      >
+                      <span>{item.qty}</span>
+                      <button type="button" onClick={() => addItem(item.id)}>
                         +
                       </button>
                     </div>
@@ -440,35 +759,53 @@ export default function App() {
             </div>
 
             {lastOrder && (
-              <div className="mx-4 my-3 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-900">
-                <p className="font-extrabold">Order Confirmed ({lastOrder.id || "Saved"})</p>
-                <p className="mt-0.5">Total ₹{lastOrder.total} • Dispatching in ~15 mins.</p>
+              <div
+                style={{
+                  margin: 12,
+                  padding: 12,
+                  borderRadius: 12,
+                  background: "#f0fdf4",
+                  border: "1px solid #bbf7d0",
+                  color: "#14532d",
+                  fontSize: 12,
+                  fontWeight: 700,
+                }}
+              >
+                Order Confirmed ({lastOrder.id}) • Total ₹{lastOrder.total}
               </div>
             )}
 
             {errorMsg && (
-              <div className="mx-4 my-3 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs font-medium text-rose-800">
+              <div
+                style={{
+                  margin: 12,
+                  padding: 12,
+                  borderRadius: 12,
+                  background: "#fef2f2",
+                  border: "1px solid #fecaca",
+                  color: "#991b1b",
+                  fontSize: 12,
+                  fontWeight: 700,
+                }}
+              >
                 {errorMsg}
               </div>
             )}
 
             {cartItems.length > 0 && (
-              <form
-                onSubmit={handlePlaceOrder}
-                className="space-y-3 border-t border-slate-100 p-4"
-              >
-                <div className="space-y-1.5 rounded-xl bg-slate-50 p-3 text-xs">
-                  <div className="flex justify-between text-slate-600">
+              <form onSubmit={handlePlaceOrder} className="am-form">
+                <div className="am-bill">
+                  <div className="am-bill-line">
                     <span>Item total</span>
                     <span>₹{subtotal}</span>
                   </div>
-                  <div className="flex justify-between text-slate-600">
+                  <div className="am-bill-line">
                     <span>Delivery charge</span>
-                    <span className={deliveryFee === 0 ? "font-bold text-emerald-700" : ""}>
+                    <span style={{ color: deliveryFee === 0 ? "#0c831f" : undefined, fontWeight: 700 }}>
                       {deliveryFee === 0 ? "FREE" : `₹${deliveryFee}`}
                     </span>
                   </div>
-                  <div className="flex justify-between border-t border-slate-200 pt-1.5 text-sm font-black text-slate-900">
+                  <div className="am-bill-total">
                     <span>To Pay</span>
                     <span>₹{total}</span>
                   </div>
@@ -479,7 +816,7 @@ export default function App() {
                   value={customerName}
                   onChange={(e) => setCustomerName(e.target.value)}
                   placeholder="Customer name"
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
+                  className="am-input"
                 />
                 <input
                   required
@@ -488,7 +825,7 @@ export default function App() {
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="Mobile number (10 digits)"
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
+                  className="am-input"
                 />
                 <textarea
                   required
@@ -496,33 +833,26 @@ export default function App() {
                   value={address}
                   onChange={(e) => setAddress(e.target.value)}
                   placeholder="House / street / landmark in Alugunoor or nearby"
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
+                  className="am-input"
                 />
 
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className="flex w-full items-center justify-between rounded-xl bg-emerald-600 px-4 py-3 text-sm font-extrabold text-white hover:bg-emerald-700 disabled:opacity-60"
-                >
+                <button type="submit" disabled={submitting} className="am-submit">
                   <span>{submitting ? "Placing order..." : "Place Order"}</span>
                   <span>₹{total}</span>
                 </button>
               </form>
             )}
-          </div>
-        </aside>
-      </main>
+          </aside>
+        </main>
+      </div>
 
       {itemCount > 0 && (
-        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-emerald-900/15 bg-white/95 p-3 backdrop-blur lg:hidden">
-          <a
-            href="#checkout-panel"
-            className="flex items-center justify-between rounded-xl bg-emerald-600 px-4 py-3 text-white shadow-md"
-          >
-            <div className="text-xs font-extrabold">
+        <div className="am-mobile-bar">
+          <a href="#checkout-panel" className="am-mobile-cta">
+            <span>
               {itemCount} {itemCount === 1 ? "item" : "items"} • ₹{total}
-            </div>
-            <div className="text-xs font-black tracking-wide">View Cart</div>
+            </span>
+            <span>View Cart</span>
           </a>
         </div>
       )}
