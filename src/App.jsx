@@ -569,6 +569,9 @@ export default function App() {
               <a href="#checkout-panel" className="am-btn-green">
                 Cart ({itemCount})
               </a>
+              <a href="/" style={{ textDecoration: 'none' }}>
+  <Logo />
+</a>
             </div>
           </div>
         </div>
