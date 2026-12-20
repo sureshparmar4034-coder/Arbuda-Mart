@@ -1,3 +1,4 @@
+import Logo from './components/Logo';
 import React, { useEffect, useMemo, useState } from "react";
 import { createClient } from "@supabase/supabase-js";
 
